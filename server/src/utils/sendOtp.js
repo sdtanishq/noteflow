@@ -29,4 +29,4 @@ const sendOtp = async (user) => {
     });
 }
 
-module.exports = { sendOtp }
+module.exports = sendOtp;

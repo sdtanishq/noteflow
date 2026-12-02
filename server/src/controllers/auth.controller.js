@@ -1,6 +1,7 @@
 const userModel = require("../models/user.model");
 const bcrypt = require('bcrypt');
-const { sendOtp } = require("../utils/sendOtp");
+const sendOtp = require("../utils/sendOtp");
+const setAuthCookie = require("../utils/setAuthCookie");
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,64}$/;
@@ -31,7 +32,7 @@ const register = async (req, res) => {
 
         const existingUser = await userModel.findOne({ email: sanitizedEmail });
 
-        if (existingUser) {
+        if (existingUser && existingUser.isVerified) {
             return res.status(409).json({
                 message: 'Email already registered'
             });
@@ -49,7 +50,7 @@ const register = async (req, res) => {
             message: 'OTP sent to your email',
             email: user.email
         });
-        
+
     } catch (err) {
         console.error(err);
         res.status(500).json({
@@ -58,4 +59,64 @@ const register = async (req, res) => {
     }
 }
 
-module.exports = { register };
+const verifyOtp = async (req, res) => {
+    try {
+        const { email, otp } = req.body;
+
+        if (!email || !otp) {
+            return res.status(400).json({
+                message: 'Email and OTP are required'
+            });
+        }
+
+        const user = await userModel.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        if (!user || !user.otp || user.otpExpires < Date.now()) {
+            return res.status(400).json({
+                message: 'OTP expired or invalid'
+            });
+        }
+
+        if (user.otpAttempts >= 5) {
+            return res.status(429).json({
+                message: 'Too many attempts. Please register again'
+            });
+        }
+
+        const isOtpMatch = await bcrypt.compare(String(otp), user.otp);
+        if (!isOtpMatch) {
+            user.otpAttempts += 1;
+            await user.save();
+            return res.status(400).json({
+                message: 'Incorrect OTP'
+            });
+        }
+
+        user.isVerified = true;
+        user.otp = undefined;
+        user.otpExpires = undefined;
+        user.otpAttempts = 0;
+        await user.save();
+
+        setAuthCookie(res, user._id);
+
+        res.status(200).json({
+            message: 'Email verified successfully',
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email
+            }
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+module.exports = { register, verifyOtp };

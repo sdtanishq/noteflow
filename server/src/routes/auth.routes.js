@@ -1,5 +1,5 @@
 const express = require('express');
-const { register } = require('../controllers/auth.controller');
+const { register, verifyOtp } = require('../controllers/auth.controller');
 
 const router = express.Router();
 
@@ -10,5 +10,6 @@ router.get('/', (req, res) => {
 });
 
 router.post('/register', register);
+router.post('/verify-otp', verifyOtp);
 
 module.exports = router;
