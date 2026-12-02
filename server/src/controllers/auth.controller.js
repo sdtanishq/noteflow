@@ -59,6 +59,47 @@ const register = async (req, res) => {
     }
 }
 
+const login = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({
+                message: 'Email and password are required'
+            })
+        }
+
+        const sanitizedEmail = email.trim().toLowerCase();
+
+        const user = await userModel.findOne({ email: sanitizedEmail });
+        if (!user) {
+            return res.status(401).json({
+                message: 'Invalid credentials'
+            });
+        }
+
+        const isPasswordMatch = await bcrypt.compare(password, user.password);
+        if (!isPasswordMatch) {
+            return res.status(401).json({
+                message: 'Invalid credentials'
+            });
+        }
+
+        await sendOtp(user);
+
+        res.status(200).json({
+            message: 'OTP sent to your email',
+            email: user.email
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
 const verifyOtp = async (req, res) => {
     try {
         const { email, otp } = req.body;
@@ -81,7 +122,7 @@ const verifyOtp = async (req, res) => {
 
         if (user.otpAttempts >= 5) {
             return res.status(429).json({
-                message: 'Too many attempts. Please register again'
+                message: 'Too many attempts. Please request a new OTP'
             });
         }
 
@@ -103,7 +144,7 @@ const verifyOtp = async (req, res) => {
         setAuthCookie(res, user._id);
 
         res.status(200).json({
-            message: 'Email verified successfully',
+            message: 'OTP verified successfully',
             user: {
                 id: user._id,
                 name: user.name,
@@ -119,4 +160,4 @@ const verifyOtp = async (req, res) => {
     }
 }
 
-module.exports = { register, verifyOtp };
+module.exports = { register, login, verifyOtp };
