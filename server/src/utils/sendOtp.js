@@ -1,0 +1,32 @@
+const crypto = require('crypto');
+const bcrypt = require('bcrypt');
+const nodemailer = require('nodemailer');
+
+const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    }
+});
+
+const sendOtp = async (user) => {
+    const otp = crypto.randomInt(1000, 10000).toString();
+
+    user.otp = bcrypt.hash(otp, 10);
+    user.otpExpires = Date.now() + 5 * 60 * 1000;
+    user.otpAttempts = 0;
+
+    await user.save();
+
+    console.log(`OTP (dev only): ${otp}`);
+
+    await transporter.sendMail({
+        from: process.env.EMAIL_USER,
+        to: user.email,
+        subject: 'Your Noteflow OTP',
+        text: `Your OTP is ${otp}. It expires in 5 minutes.`
+    });
+}
+
+module.exports = { sendOtp }

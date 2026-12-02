@@ -13,6 +13,19 @@ const schema = new mongoose.Schema({
     password: {
         type: String,
         required: true
+    },
+    isVerified: {
+        type: Boolean,
+        default: false
+    },
+    otp: {
+        type: String
+    },
+    otpExpires: {
+        type: Date
+    },
+    otpAttempts: {
+        type: Number, default: 0
     }
 }, { timestamps: true });
 
