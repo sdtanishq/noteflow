@@ -2,35 +2,20 @@ const userModel = require("../models/user.model");
 const bcrypt = require('bcrypt');
 const sendOtp = require("../utils/sendOtp");
 const setAuthCookie = require("../utils/setAuthCookie");
-
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,64}$/;
+const { registerSchema } = require("../validators/auth.validator");
 
 const register = async (req, res) => {
     try {
-        const { username, email, password } = req.body;
-
-        if (!username || !email || !password) {
+        const result = registerSchema.safeParse(req.body);
+        if (!result.success) {
             return res.status(400).json({
-                message: 'All fields are required'
+                message: result.error.issues[0].message
             });
         }
 
-        const sanitizedEmail = email.trim().toLowerCase();
+        const { name, email, password } = result.data;
 
-        if (!emailRegex.test(sanitizedEmail)) {
-            return res.status(400).json({
-                message: 'Invalid email format'
-            });
-        }
-
-        if (!passwordRegex.test(password)) {
-            return res.status(400).json({
-                message: 'Password must be 8-64 characters with uppercase, lowercase, number and special character'
-            });
-        }
-
-        const existingUser = await userModel.findOne({ email: sanitizedEmail });
+        const existingUser = await userModel.findOne({ email });
 
         if (existingUser && existingUser.isVerified) {
             return res.status(409).json({
@@ -40,8 +25,8 @@ const register = async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const user = existingUser || new userModel({ email: sanitizedEmail });
-        user.name = username.trim();
+        const user = existingUser || new userModel({ email });
+        user.name = name;
         user.password = hashedPassword;
 
         await sendOtp(user);
