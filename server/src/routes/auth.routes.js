@@ -1,5 +1,5 @@
 const express = require('express');
-const { register, login, verifyOtp, getCurrentUser } = require('../controllers/auth.controller');
+const { register, login, verifyOtp, getCurrentUser, logout } = require('../controllers/auth.controller');
 const authMiddleware = require('../middlewares/auth.middleware');
 
 const router = express.Router();
@@ -13,6 +13,7 @@ router.get('/', (req, res) => {
 router.post('/register', register);
 router.post('/login', login);
 router.post('/verify-otp', verifyOtp);
-router.get('/profile', authMiddleware, getCurrentUser);
+router.get('/check-auth', authMiddleware, getCurrentUser);
+router.post('/logout', logout);
 
 module.exports = router;

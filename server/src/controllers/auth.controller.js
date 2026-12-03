@@ -142,7 +142,7 @@ const verifyOtp = async (req, res) => {
     }
 }
 
-const getCurrentUser = async () => {
+const getCurrentUser = async (req, res) => {
     try {
         const user = await userModel.findById(req.userId).select('name email');
 
@@ -167,4 +167,18 @@ const getCurrentUser = async () => {
     }
 }
 
-module.exports = { register, login, verifyOtp, getCurrentUser };
+const logout = (req, res) => {
+    const isProduction = process.env.NODE_ENV === 'production';
+
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? 'none' : 'lax'
+    });
+
+    res.status(200).json({
+        message: 'Logged out successfully'
+    });
+}
+
+module.exports = { register, login, verifyOtp, getCurrentUser, logout };
