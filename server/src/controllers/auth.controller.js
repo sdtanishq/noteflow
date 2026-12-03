@@ -142,4 +142,29 @@ const verifyOtp = async (req, res) => {
     }
 }
 
-module.exports = { register, login, verifyOtp };
+const getCurrentUser = async () => {
+    try {
+        const user = await userModel.findById(req.userId).select('name email');
+
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found'
+            });
+        }
+
+        res.status(200).json({
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email
+            }
+        });
+    } catch (err) {
+        console.error(err)
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+module.exports = { register, login, verifyOtp, getCurrentUser };
