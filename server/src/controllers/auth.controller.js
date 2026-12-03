@@ -196,14 +196,14 @@ const resendOtp = async (req, res) => {
 
         if (!user || !user.otp) {
             return res.status(200).json({
-                message: 'If this email has a pending OTP, a new one has been sent'
+                message: 'OTP sent to your email'
             });
         }
 
         const otpSentAt = user.otpExpires - 5 * 60 * 1000;
         if (Date.now() - otpSentAt < 60 * 1000) {
             return res.status(429).json({
-                message: 'Please wait a minute before requesting a new OTP'
+                message: 'OTP sent to your email'
             });
         }
 
