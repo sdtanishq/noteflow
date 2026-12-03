@@ -2,7 +2,7 @@ const userModel = require("../models/user.model");
 const bcrypt = require('bcrypt');
 const sendOtp = require("../utils/sendOtp");
 const setAuthCookie = require("../utils/setAuthCookie");
-const { registerSchema, loginSchema } = require("../validators/auth.validator");
+const { registerSchema, loginSchema, verifyOtpSchema } = require("../validators/auth.validator");
 
 const register = async (req, res) => {
     try {
@@ -86,17 +86,15 @@ const login = async (req, res) => {
 
 const verifyOtp = async (req, res) => {
     try {
-        const { email, otp } = req.body;
-
-        if (!email || !otp) {
+        const result = verifyOtpSchema.safeParse(req.body);
+        if (!result.success) {
             return res.status(400).json({
-                message: 'Email and OTP are required'
+                message: result.error.issues[0].message
             });
         }
+        const { email, otp } = result.data;
 
-        const user = await userModel.findOne({
-            email: email.trim().toLowerCase()
-        });
+        const user = await userModel.findOne({ email });
 
         if (!user || !user.otp || user.otpExpires < Date.now()) {
             return res.status(400).json({
@@ -110,7 +108,7 @@ const verifyOtp = async (req, res) => {
             });
         }
 
-        const isOtpMatch = await bcrypt.compare(String(otp), user.otp);
+        const isOtpMatch = await bcrypt.compare(otp, user.otp);
         if (!isOtpMatch) {
             user.otpAttempts += 1;
             await user.save();
