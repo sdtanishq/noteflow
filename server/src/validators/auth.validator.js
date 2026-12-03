@@ -35,4 +35,8 @@ const verifyOtpSchema = z.object({
     otp: z.coerce.string().regex(/^\d{4}$/, 'OTP must be 4 digits')
 });
 
-module.exports = {registerSchema, loginSchema, verifyOtpSchema}
+const resendOtpSchema = z.object({
+    email: emailSchema
+});
+
+module.exports = { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema }

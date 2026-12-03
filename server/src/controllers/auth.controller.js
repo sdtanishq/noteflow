@@ -2,7 +2,7 @@ const userModel = require("../models/user.model");
 const bcrypt = require('bcrypt');
 const sendOtp = require("../utils/sendOtp");
 const setAuthCookie = require("../utils/setAuthCookie");
-const { registerSchema, loginSchema, verifyOtpSchema } = require("../validators/auth.validator");
+const { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema } = require("../validators/auth.validator");
 
 const register = async (req, res) => {
     try {
@@ -181,4 +181,44 @@ const logout = (req, res) => {
     });
 }
 
-module.exports = { register, login, verifyOtp, getCurrentUser, logout };
+const resendOtp = async (req, res) => {
+    try {
+        const result = resendOtpSchema.safeParse(req.body);
+        if (!result.success) {
+            return res.status(400).json({
+                message: result.error.issues[0].message
+            });
+        }
+
+        const { email } = result.data;
+
+        const user = await userModel.findOne({ email });
+
+        if (!user || !user.otp) {
+            return res.status(200).json({
+                message: 'If this email has a pending OTP, a new one has been sent'
+            });
+        }
+
+        const otpSentAt = user.otpExpires - 5 * 60 * 1000;
+        if (Date.now() - otpSentAt < 60 * 1000) {
+            return res.status(429).json({
+                message: 'Please wait a minute before requesting a new OTP'
+            });
+        }
+
+        await sendOtp(user);
+
+        res.status(200).json({
+            message: 'If this email has a pending OTP, a new one has been sent'
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+module.exports = { register, login, verifyOtp, getCurrentUser, logout, resendOtp };
