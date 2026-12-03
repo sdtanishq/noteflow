@@ -2,7 +2,7 @@ const userModel = require("../models/user.model");
 const bcrypt = require('bcrypt');
 const sendOtp = require("../utils/sendOtp");
 const setAuthCookie = require("../utils/setAuthCookie");
-const { registerSchema } = require("../validators/auth.validator");
+const { registerSchema, loginSchema } = require("../validators/auth.validator");
 
 const register = async (req, res) => {
     try {
@@ -46,17 +46,16 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
     try {
-        const { email, password } = req.body;
-
-        if (!email || !password) {
+        const result = loginSchema.safeParse(req.body);
+        if (!result.success) {
             return res.status(400).json({
-                message: 'Email and password are required'
-            })
+                message: result.error.issues[0].message
+            });
         }
 
-        const sanitizedEmail = email.trim().toLowerCase();
+        const { email, password } = result.data;
 
-        const user = await userModel.findOne({ email: sanitizedEmail });
+        const user = await userModel.findOne({ email });
         if (!user) {
             return res.status(401).json({
                 message: 'Invalid credentials'
