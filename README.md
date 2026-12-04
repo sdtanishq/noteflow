@@ -7,16 +7,17 @@ NoteFlow is a notes app where you sign up securely, write notes with optional im
 ## Status
 
 - Backend authentication: done
-- Notes, AI, images and pagination: in progress
+- Notes CRUD with pagination: done
+- Image upload and AI enhancement: in progress
 - Frontend: coming soon
 
 ## Features
 
 - [x] **Authentication**: register and login with email OTP verification
-- [ ] **AI enhancement**: improve a note's description (and title) with one click
-- [ ] **Notes CRUD**: create, read, update and delete your own notes
+- [x] **Notes CRUD**: create, read, update and delete your own notes
+- [x] **Pagination**: loads 20 notes at a time, with a "Show more" button for the next 20
 - [ ] **Image upload**: add an optional image to a note (title and description only also work)
-- [ ] **Pagination**: loads 20 notes at a time, with a "Show more" button for the next 20
+- [ ] **AI enhancement**: improve a note's description (and title) with one click
 
 ## Tech stack
 
@@ -37,7 +38,18 @@ NoteFlow is a notes app where you sign up securely, write notes with optional im
 - All requests are validated with Zod
 - Protected routes use an auth middleware
 
+## Notes highlights
+
+- Every notes route is protected and filtered by the logged-in user, so users can only read, edit or delete their own notes
+- Title is required (max 100 characters), description is optional (max 10000 characters)
+- Notes are returned newest first
+- Pagination uses `page` and `limit` query params (default 20 per page, max 50)
+- The list response includes `hasMore`, so the frontend knows when to hide the "Show more" button
+- Invalid note ids return 400, and notes that don't exist or belong to someone else return 404
+
 ## API endpoints
+
+### Auth (`/api/auth`)
 
 | Method | Route | Description |
 |---|---|---|
@@ -48,7 +60,31 @@ NoteFlow is a notes app where you sign up securely, write notes with optional im
 | GET | /api/auth/check-auth | Get the logged-in user |
 | POST | /api/auth/logout | Clear the auth cookie |
 
-Notes endpoints will be added here as they are built.
+### Notes (`/api/notes`, login required)
+
+| Method | Route | Description |
+|---|---|---|
+| POST | /api/notes | Create a note (`title`, `description`) |
+| GET | /api/notes?page=1&limit=20 | Get your notes, paginated |
+| PUT | /api/notes/:id | Update a note's title and description |
+| DELETE | /api/notes/:id | Delete a note |
+
+### Other
+
+| Method | Route | Description |
+|---|---|---|
+| GET | /api/status | Check that the API is running |
+
+Example response from `GET /api/notes?page=1&limit=20`:
+
+```json
+{
+  "notes": [],
+  "page": 1,
+  "total": 0,
+  "hasMore": false
+}
+```
 
 ## Folder structure
 
@@ -64,18 +100,22 @@ noteflow/
         ├── config/
         │   └── db.js
         ├── controllers/
-        │   └── auth.controller.js
+        │   ├── auth.controller.js
+        │   └── note.controller.js
         ├── middlewares/
         │   └── auth.middleware.js
         ├── models/
-        │   └── user.model.js
+        │   ├── user.model.js
+        │   └── note.model.js
         ├── routes/
-        │   └── auth.routes.js
+        │   ├── auth.routes.js
+        │   └── note.routes.js
         ├── utils/
         │   ├── sendOtp.js
         │   └── setAuthCookie.js
         └── validators/
-            └── auth.validator.js
+            ├── auth.validator.js
+            └── note.validator.js
 ```
 
 A `client/` folder for the frontend will be added later.
