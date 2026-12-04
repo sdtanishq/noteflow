@@ -12,6 +12,8 @@ const createNoteSchema = z.object({
         .default('')
 });
 
+const updateNoteSchema = createNoteSchema;
+
 const getNoteSchema = z.object({
     page: z.coerce
         .number({ error: 'Page must be a number' })
@@ -26,4 +28,4 @@ const getNoteSchema = z.object({
         .default(20)
 });
 
-module.exports = { createNoteSchema, getNoteSchema }
+module.exports = { createNoteSchema, updateNoteSchema, getNoteSchema }
