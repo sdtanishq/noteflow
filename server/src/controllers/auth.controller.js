@@ -191,27 +191,22 @@ const resendOtp = async (req, res) => {
         }
 
         const { email } = result.data;
+        const genericResponse = { message: 'OTP sent to your email' };
 
         const user = await userModel.findOne({ email });
 
         if (!user || !user.otp) {
-            return res.status(200).json({
-                message: 'OTP sent to your email'
-            });
+            return res.status(200).json(genericResponse);
         }
 
         const otpSentAt = user.otpExpires - 5 * 60 * 1000;
         if (Date.now() - otpSentAt < 60 * 1000) {
-            return res.status(429).json({
-                message: 'OTP sent to your email'
-            });
+            return res.status(429).json(genericResponse);
         }
 
         await sendOtp(user);
 
-        res.status(200).json({
-            message: 'If this email has a pending OTP, a new one has been sent'
-        });
+        res.status(200).json(genericResponse);
 
     } catch (err) {
         console.error(err);

@@ -4,12 +4,6 @@ const authMiddleware = require('../middlewares/auth.middleware');
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-    res.status(200).json({
-        message: 'Server is running'
-    });
-});
-
 router.post('/register', register);
 router.post('/login', login);
 router.post('/verify-otp', verifyOtp);
