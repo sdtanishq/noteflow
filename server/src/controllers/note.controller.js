@@ -113,4 +113,35 @@ const updateNote = async (req, res) => {
     }
 }
 
-module.exports = { createNote, getNotes, updateNote }
+const deleteNote = async (req, res) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid note id'
+            });
+        }
+
+        const note = await noteModel.findOneAndDelete({
+            _id: req.params.id,
+            user: req.userId
+        });
+
+        if (!note) {
+            return res.status(404).json({
+                message: 'Note not found'
+            });
+        }
+
+        res.status(200).json({
+            message: 'Note deleted successfully'
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+module.exports = { createNote, getNotes, updateNote, deleteNote }
