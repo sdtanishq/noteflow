@@ -109,21 +109,54 @@ const updateNote = async (req, res) => {
             });
         }
 
-        const { title, description } = result.data;
+        const { title, description, removeImage } = result.data;
 
-        const note = await userModel.findOneAndUpdate(
-            {
-                id: req.params.id,
-                user: req.userId
-            },
-            { title, description },
-            { new: true }
-        );
+        const note = await noteModel.findOne({
+            _id: req.params.id,
+            user: req.userId
+        });
 
         if (!note) {
             return res.status(404).json({
                 message: 'Note not found'
             });
+        }
+
+        const oldFileId = note.imageFileId;
+
+        if (req.file) {
+            let processed;
+            try {
+                processed = await processImage(req.file.buffer, req.file.mimetype);
+            } catch (err) {
+                return res.status(400).json({
+                    message: 'Invalid image file'
+                });
+            }
+
+            const uploaded = await uploadToImageKit(
+                processed.buffer,
+                `note-${Date.now()}.${processed.extension}`
+            );
+
+            note.imageUrl = uploaded.url;
+            note.imageFileId = uploaded.fileId;
+
+        } else if (removeImage) {
+            note.imageUrl = '';
+            note.imageFileId = '';
+        }
+
+        note.title = title;
+        note.description = description;
+        await note.save();
+
+        if (oldFileId && oldFileId !== note.imageFileId) {
+            try {
+                await deleteFromImageKit(oldFileId);
+            } catch (err) {
+                console.error('ImageKit delete failed:', err);
+            }
         }
 
         res.status(200).json({
@@ -158,10 +191,10 @@ const deleteNote = async (req, res) => {
             });
         }
 
-        if(note.imageFileId) {
-            try{
+        if (note.imageFileId) {
+            try {
                 await deleteFromImageKit(note.imageFileId);
-            } catch(err){
+            } catch (err) {
                 console.error(`ImageKit delete failed: ${err}`);
             }
         }
