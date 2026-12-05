@@ -12,7 +12,11 @@ const createNoteSchema = z.object({
         .default('')
 });
 
-const updateNoteSchema = createNoteSchema;
+const updateNoteSchema = createNoteSchema.extend({
+    removeImage: z
+        .stringbool({error: 'removeImage must be true or false'})
+        .default(false)
+});
 
 const getNoteSchema = z.object({
     page: z.coerce
