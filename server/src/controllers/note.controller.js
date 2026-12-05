@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 const noteModel = require('../models/note.model');
 const { createNoteSchema, getNoteSchema, updateNoteSchema } = require('../validators/note.validator');
+const processImage = require('../utils/processImage');
+const { uploadToImageKit, deleteFromImageKit } = require('../utils/imagekit');
 
 const createNote = async (req, res) => {
     try {
@@ -13,9 +15,34 @@ const createNote = async (req, res) => {
 
         const { title, description } = result.data;
 
+        let imageUrl = '';
+        let imageFileId = '';
+
+        if (req.file) {
+            let processed;
+            try {
+                processed = await processImage(req.file.buffer, req.file.mimetype);
+
+            } catch (err) {
+                return res.status(400).json({
+                    message: 'Invalid image file'
+                });
+            }
+        }
+
+        const uploaded = await uploadToImageKit(
+            processed.buffer,
+            `note-${Date.now()}.${processed.extension}`
+        );
+
+        imageUrl = uploaded.url;
+        imageFileId = uploaded.fileId
+
         const note = await noteModel.create({
             title,
             description,
+            imageUrl,
+            imageFileId,
             user: req.userId
         });
 
