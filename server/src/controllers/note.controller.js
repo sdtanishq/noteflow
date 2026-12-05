@@ -22,21 +22,20 @@ const createNote = async (req, res) => {
             let processed;
             try {
                 processed = await processImage(req.file.buffer, req.file.mimetype);
-
             } catch (err) {
                 return res.status(400).json({
                     message: 'Invalid image file'
                 });
             }
+
+            const uploaded = await uploadToImageKit(
+                processed.buffer,
+                `note-${Date.now()}.${processed.extension}`
+            );
+
+            imageUrl = uploaded.url;
+            imageFileId = uploaded.fileId;
         }
-
-        const uploaded = await uploadToImageKit(
-            processed.buffer,
-            `note-${Date.now()}.${processed.extension}`
-        );
-
-        imageUrl = uploaded.url;
-        imageFileId = uploaded.fileId
 
         const note = await noteModel.create({
             title,
@@ -157,6 +156,14 @@ const deleteNote = async (req, res) => {
             return res.status(404).json({
                 message: 'Note not found'
             });
+        }
+
+        if(note.imageFileId) {
+            try{
+                await deleteFromImageKit(note.imageFileId);
+            } catch(err){
+                console.error(`ImageKit delete failed: ${err}`);
+            }
         }
 
         res.status(200).json({
