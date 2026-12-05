@@ -7,7 +7,7 @@ const router = express.Router();
 
 router.post('/', authMiddleware, uploadImage, createNote);
 router.get('/', authMiddleware, getNotes);
-router.put('/:id', authMiddleware, updateNote);
+router.put('/:id', authMiddleware, uploadImage, updateNote);
 router.delete('/:id', authMiddleware, deleteNote);
 
 module.exports = router
