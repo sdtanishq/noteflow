@@ -10,6 +10,14 @@ const noteSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
+    imageUrl: {
+        type: String,
+        default: ''
+    },
+    imageFileId: {
+        type: String,
+        default: ''
+    },
     user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
