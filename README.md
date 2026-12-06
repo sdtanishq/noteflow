@@ -1,6 +1,6 @@
 # NoteFlow
  
-NoteFlow is a full-stack note-taking application with secure email-OTP authentication, image attachments, and AI-powered note enhancement. This repository contains the REST API (`server/`) and, in a later phase, the React client (`client/`).
+NoteFlow is a full-stack note-taking application with secure email-OTP authentication, image attachments, AI-powered note enhancement, and read-only note sharing. This repository contains the REST API (`server/`) and, in a later phase, the React client (`client/`).
  
 The backend is built with Node.js, Express 5, and MongoDB, and follows a layered structure (routes, controllers, validators, middlewares, utilities) so each concern stays small and testable.
  
@@ -14,13 +14,14 @@ The backend is built with Node.js, Express 5, and MongoDB, and follows a layered
 4. [Security](#security)
 5. [Image Handling](#image-handling)
 6. [AI Enhancement](#ai-enhancement)
-7. [API Reference](#api-reference)
-8. [Environment Variables](#environment-variables)
-9. [Getting Started](#getting-started)
-10. [Project Structure](#project-structure)
-11. [Testing](#testing)
-12. [Roadmap](#roadmap)
-13. [Author](#author)
+7. [Note Sharing](#note-sharing)
+8. [API Reference](#api-reference)
+9. [Environment Variables](#environment-variables)
+10. [Getting Started](#getting-started)
+11. [Project Structure](#project-structure)
+12. [Testing](#testing)
+13. [Roadmap](#roadmap)
+14. [Author](#author)
  
 ---
  
@@ -31,11 +32,11 @@ The backend is built with Node.js, Express 5, and MongoDB, and follows a layered
 | 1 | Authentication System | Registration and login with email OTP verification, JWT sessions in httpOnly cookies, OTP resend with cooldown, and logout | Available |
 | 2 | CRUD with Pagination | Create, read, update, and delete personal notes, with page-based listing (newest first) | Available |
 | 3 | Image Upload and Resize | Upload one image per note, validated and compressed with Sharp, stored on ImageKit | Available |
-| 4 | Enhance with AI | Improve a note's spelling, grammar, and clarity using Google AI Studio (Gemini), returned as a suggestion the user can accept or discard | Available |
-| 5 | Read-only Note Sharing | Share a single note through a link that lets others view it but not edit it | Planned |
+| 4 | Enhance with AI | Improve a note's spelling, grammar, and clarity using Google AI Studio, returned as a suggestion the user can accept or discard. Rate limited per user | Available |
+| 5 | Read-only Note Sharing | Share a single note through a private link that anyone can open, with or without an account. The owner can stop sharing at any time | Available |
 | 6 | PDF Download | Export a note as a PDF document using PDFKit | Planned |
  
-Features 5 and 6 are part of the product plan and are not implemented yet. Additional features may be added over time.
+Feature 6 is part of the product plan and is not implemented yet. Additional features may be added over time.
  
 ---
  
@@ -52,11 +53,12 @@ Features 5 and 6 are part of the product plan and are not implemented yet. Addit
 | File Upload | Multer (memory storage) | Multipart parsing |
 | Image Processing | Sharp | Validation, resizing, and compression |
 | Image Storage | ImageKit (`@imagekit/nodejs`) | CDN-backed image hosting |
-| AI | Google AI Studio via `@google/genai` (Gemini) | Note enhancement |
+| AI | Google AI Studio via `@google/genai` | Note enhancement |
+| Rate Limiting | express-rate-limit | Per-user limit on the AI endpoint |
 | Configuration | dotenv | Environment variables |
 | Development | nodemon | Auto-restart on file change |
  
-Planned: React (client), Axios, React Router, PDFKit, express-rate-limit.
+Planned: React (client), Axios, React Router, PDFKit.
  
 ---
  
@@ -68,21 +70,29 @@ The API uses a layered design. Each request passes through the same pipeline:
 Client request
    |
    v
-Route  ->  Middleware (auth, upload)  ->  Controller  ->  Validator (Zod)
-                                              |
-                                              v
-                                   Model / Utility (Mongoose, Sharp, ImageKit, Gemini)
-                                              |
-                                              v
-                                          JSON response
+Route  ->  Middleware (auth, rate limit, upload)  ->  Controller  ->  Validator (Zod)
+                                                          |
+                                                          v
+                                        Model / Utility (Mongoose, Sharp, ImageKit, Gemini)
+                                                          |
+                                                          v
+                                                     JSON response
 ```
  
 - **Routes** map an HTTP method and path to middleware and a controller.
-- **Middlewares** handle cross-cutting work: authentication and file upload.
+- **Middlewares** handle cross-cutting work: authentication, rate limiting, and file upload.
 - **Controllers** contain the request logic and return the HTTP response.
 - **Validators** define Zod schemas; invalid input returns `400` with the first error message.
 - **Models** define the MongoDB schemas and indexes.
 - **Utilities** wrap external services and shared helpers (email, image processing, ImageKit, Gemini, auth cookie).
+ 
+The API is split into three route groups:
+ 
+| Group | Base path | Access |
+|-------|-----------|--------|
+| Authentication | `/api/auth` | Public, except `check-auth` |
+| Notes | `/api/notes` | Logged-in owner only |
+| Shared notes | `/api/share` | Public, read-only |
  
 Backend API routes (under `/api`) are separate from the frontend pages (React Router), which will be documented when the client is built.
  
@@ -94,7 +104,9 @@ Backend API routes (under `/api`) are separate from the frontend pages (React Ro
 - **OTP protection:** 4-digit OTP, valid for 5 minutes, limited to 5 wrong attempts, with a 60-second resend cooldown. The OTP is generated with Node's built-in `crypto` module.
 - **No account enumeration on resend:** the resend endpoint always returns `200` with the same message, regardless of whether the email exists.
 - **Session cookies:** the JWT (7-day expiry, payload `{ id }`) is stored in an httpOnly cookie, so client-side JavaScript cannot read it. In production the cookie is `secure` with `sameSite: 'none'`; in development it uses `sameSite: 'lax'`.
-- **Data isolation:** every note query is filtered by the authenticated user (`user: req.userId`). A note owned by another user returns `404`, the same as a missing note, so its existence is not revealed.
+- **Data isolation:** every note query is filtered by both the note id and the authenticated user (`user: req.userId`). A note owned by another user returns `404`, the same as a missing note, so its existence is not revealed. A note id alone never gives access.
+- **Share links:** each link uses a random 128-bit token (`crypto.randomBytes(16)`), unrelated to the note id and the JWT secret. The public endpoint returns only the title, description, and image URL, and responses are sent with `Cache-Control: no-store`. Stopping sharing or deleting the note invalidates the link immediately.
+- **Rate limiting:** the AI endpoint allows 10 requests per user every 15 minutes and returns `429` after that, which protects the API quota.
 - **Input validation:** all request bodies are validated with Zod. Emails are trimmed and lowercased. Invalid ObjectIds return `400`.
 - **Upload restrictions:** only JPG, PNG, and WEBP files up to 10 MB are accepted. Files are decoded with Sharp, so fake images with a spoofed extension are rejected.
 - **AI safety:** note text is passed to the model as data, and the system instruction tells it never to follow instructions found inside a note. The AI output is validated with Zod before it is returned.
@@ -118,14 +130,34 @@ On update, a new image replaces the old one, `removeImage=true` clears it, and s
  
 ## AI Enhancement
  
-`POST /api/notes/enhance` improves a note using Google AI Studio (Gemini) through the `@google/genai` SDK.
+`POST /api/notes/enhance` improves a note using Google AI Studio through the `@google/genai` SDK.
  
 - The endpoint **does not save anything**. It returns a suggestion, and the client decides whether to apply it (Accept) or ignore it (Discard).
 - The model fixes spelling and grammar and improves clarity while keeping the original meaning, language, and tone. It does not add new facts.
 - The model is asked to return JSON (`responseMimeType: 'application/json'`) with a low temperature (0.3) for consistent edits.
 - The response is validated with Zod. The title is limited to 100 characters, and an empty title stays empty.
+- The description is limited to 3000 characters, which keeps response times low.
 - The model name is configured with `GEMINI_MODEL`, so it can be changed without code changes.
+- The endpoint is rate limited to 10 requests per user every 15 minutes. Further requests return `429`.
 - If the AI call fails or returns invalid output, the API responds with `502` and the message `AI enhancement failed, please try again`.
+ 
+---
+ 
+## Note Sharing
+ 
+An owner can share a single note through a read-only link.
+ 
+1. The owner calls `POST /api/notes/:id/share`. The API creates a random token for the note (or returns the existing one) and responds with it.
+2. The client builds the link from the token (for example `/share/<token>`) and can open the system share sheet.
+3. Anyone with the link calls the public endpoint `GET /api/share/:shareToken`. No account is needed.
+4. The public response contains only `title`, `description`, and `imageUrl`. The note id, owner, and token are never returned.
+5. The owner can call `DELETE /api/notes/:id/share` to stop sharing. The note stays in the owner's account, and the old link returns `404` right away. Sharing again creates a new token.
+ 
+Behavior to know:
+ 
+- The link always shows the latest version of the note, because it points to the note and not to a copy.
+- Deleting a note also removes its link.
+- The owner's note list includes `shareToken` and `sharedAt`, so the client can show which notes are shared.
  
 ---
  
@@ -154,15 +186,23 @@ Authentication uses an httpOnly cookie named `token`. Clients must send credenti
  
 ### Notes: `/api/notes`
  
-All note endpoints require authentication and only return the signed-in user's data.
+All note endpoints require authentication and only work on the signed-in user's own notes.
  
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/notes` | Create a note. Multipart form-data or JSON: `title` (required, max 100), `description` (max 10000), optional `image` |
+| POST | `/api/notes` | Create a note. Multipart form-data or JSON: `title` (required, max 100), `description` (max 3000), optional `image` |
 | GET | `/api/notes?page=1&limit=20` | List notes, newest first. Default limit 20, maximum 50 |
 | PUT | `/api/notes/:id` | Update a note. Fields: `title`, `description`, optional `image`, optional `removeImage` |
 | DELETE | `/api/notes/:id` | Delete a note and its image |
-| POST | `/api/notes/enhance` | AI enhancement. JSON body: `title` (optional, max 100), `description` (required, max 10000). Does not save |
+| POST | `/api/notes/enhance` | AI enhancement. JSON body: `title` (optional, max 100), `description` (required, max 3000). Does not save. Rate limited to 10 requests per 15 minutes |
+| POST | `/api/notes/:id/share` | Create a share link token for the note, or return the existing one |
+| DELETE | `/api/notes/:id/share` | Stop sharing the note and invalidate its link |
+ 
+### Shared notes: `/api/share`
+ 
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| GET | `/api/share/:shareToken` | No | Returns the shared note (`title`, `description`, `imageUrl`). `404` if the link is invalid or removed |
  
 **List response**
  
@@ -187,13 +227,36 @@ All note endpoints require authentication and only return the signed-in user's d
 }
 ```
  
+**Share response**
+ 
+```json
+{
+  "message": "Note shared successfully",
+  "shareToken": "9f2c1a7e4b6d48e0a3c5d7f1b2e4a6c8"
+}
+```
+ 
+**Public shared note response**
+ 
+```json
+{
+  "note": {
+    "title": "Meeting notes",
+    "description": "Next meeting is on Friday at 4 PM.",
+    "imageUrl": ""
+  }
+}
+```
+ 
 ### Common error responses
  
 | Status | When | Example message |
 |--------|------|-----------------|
 | 400 | Validation failure, invalid id, invalid image | `Invalid note id` |
-| 401 | Missing or invalid session | `Unauthorized` |
+| 401 | Missing or invalid session | `Unauthorized. Please login` |
 | 404 | Note missing or owned by another user | `Note not found` |
+| 404 | Share link invalid or removed | `Invalid or removed link` |
+| 429 | AI rate limit exceeded | `Too many AI requests, please try again later` |
 | 502 | AI service failed | `AI enhancement failed, please try again` |
 | 500 | Unexpected server error | `Server error` |
  
@@ -211,7 +274,7 @@ EMAIL_USER=your_email_address
 EMAIL_PASS=your_email_app_password
 IMAGEKIT_PRIVATE_KEY=your_imagekit_private_key
 GEMINI_API_KEY=your_google_ai_studio_key
-GEMINI_MODEL=your_gemini_model_name
+GEMINI_MODEL=your_model_name
 NODE_ENV=development
 ```
  
@@ -223,7 +286,7 @@ NODE_ENV=development
 | `EMAIL_USER`, `EMAIL_PASS` | SMTP credentials used by Nodemailer |
 | `IMAGEKIT_PRIVATE_KEY` | ImageKit private key |
 | `GEMINI_API_KEY` | API key from Google AI Studio |
-| `GEMINI_MODEL` | Gemini model name (see the Gemini API models page) |
+| `GEMINI_MODEL` | Model name used for AI enhancement (see the Gemini API models page) |
 | `NODE_ENV` | Set to `production` when deployed |
  
 Never commit `.env` to version control.
@@ -274,16 +337,19 @@ noteflow/
         │   └── db.js
         ├── controllers/
         │   ├── auth.controller.js
-        │   └── note.controller.js
+        │   ├── note.controller.js
+        │   └── share.controller.js
         ├── middlewares/
         │   ├── auth.middleware.js
+        │   ├── rateLimit.middleware.js
         │   └── upload.middleware.js
         ├── models/
         │   ├── user.model.js
         │   └── note.model.js
         ├── routes/
         │   ├── auth.routes.js
-        │   └── note.routes.js
+        │   ├── note.routes.js
+        │   └── share.routes.js
         ├── utils/
         │   ├── enhanceNote.js
         │   ├── imagekit.js
@@ -304,24 +370,21 @@ The API is tested manually with Thunder Client (VS Code). Covered scenarios incl
 - **Authentication:** register, login, OTP verification, wrong and expired OTP, attempt limit, resend cooldown, session check, logout.
 - **Notes:** create with and without an image, pagination, update (replace, keep, and remove image), delete, invalid id, and access to another user's note.
 - **Images:** oversized files, unsupported types, and fake image files.
-- **AI enhancement:** normal enhancement, description-only input, missing or whitespace description, over-length title and description, prompt-injection text, invalid API key (the server must stay up and return `502`), no session cookie (`401`), and confirmation that saved notes are unchanged.
+- **AI enhancement:** normal enhancement, description-only input, missing or whitespace description, over-length title and description, prompt-injection text, invalid API key (the server must stay up and return `502`), no session cookie (`401`), rate limit (`429` after the limit), and confirmation that saved notes are unchanged.
+- **Sharing:** creating and reusing a share link, reading a shared note without a session, rejecting malformed tokens, stopping sharing, sharing again with a new token, link removal after the note is deleted, and confirming that a second account gets `404` on another user's share, update, and delete routes.
  
 ---
  
 ## Roadmap
  
-**In progress**
- 
-- Rate limiting on the AI endpoint, to protect API quota (`express-rate-limit`)
- 
 **Planned features**
  
-- Read-only note sharing through a link
 - PDF export of a note with PDFKit
  
 **Planned work**
  
-- React client (signup, login, OTP verification, and the notes dashboard), using Axios and React Router
+- React client (signup, login, OTP verification, the notes dashboard, and the public share page), using Axios and React Router
+- Rate limiting on authentication and public share routes
 - Production-ready email delivery (Ethereal for testing, Brevo for production)
 - CORS configured with credentials and a specific origin
 - Deployment: client on Vercel, API on Render

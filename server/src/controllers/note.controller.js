@@ -246,7 +246,7 @@ const shareNote = async (req, res) => {
             });
         }
 
-        const note = await userModel.findOne({
+        const note = await noteModel.findOne({
             _id: req.params.id,
             user: req.userId
         });
