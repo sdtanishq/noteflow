@@ -22,10 +22,28 @@ const noteSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         required: true
+    },
+    shareToken: {
+        type: String,
+        default: null
+    },
+    sharedAt: {
+        type: Date,
+        default: null
     }
 }, { timestamps: true });
 
 noteSchema.index({ user: 1, createdAt: -1 });
+
+noteSchema.index(
+    { shareToken: 1 },
+    {
+        unique: true,
+        partialFilterExpression: {
+            shareToken: { $type: 'string' }
+        }
+    }
+)
 
 const noteModel = mongoose.model('Note', noteSchema);
 

@@ -4,6 +4,7 @@ const { createNoteSchema, getNoteSchema, updateNoteSchema, enhanceNoteSchema } =
 const processImage = require('../utils/processImage');
 const { uploadToImageKit, deleteFromImageKit } = require('../utils/imagekit');
 const { enhanceNote } = require('../utils/enhanceNote');
+const crypto = require('crypto');
 
 const createNote = async (req, res) => {
     try {
@@ -229,7 +230,7 @@ const enhanceNoteContent = async (req, res) => {
             message: 'Note enhanced successfully',
             enhanced
         });
-    } catch(err){
+    } catch (err) {
         console.error(`AI enhance failed: ${err}`);
         res.status(502).json({
             message: 'AI enhancement failed, please try again'
@@ -237,4 +238,77 @@ const enhanceNoteContent = async (req, res) => {
     }
 }
 
-module.exports = { createNote, getNotes, updateNote, deleteNote, enhanceNoteContent }
+const shareNote = async (req, res) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid note id'
+            });
+        }
+
+        const note = await userModel.findOne({
+            _id: req.params.id,
+            user: req.userId
+        });
+
+        if (!note) {
+            return res.status(404).json({
+                message: 'Note not found'
+            });
+        }
+
+        if (!note.shareToken) {
+            note.shareToken = crypto.randomBytes(16).toString('hex');
+            note.sharedAt = new Date();
+            await note.save({ timestamps: false });
+        }
+
+        res.status(200).json({
+            message: 'Note shared successfully',
+            shareToken: note.shareToken
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+const stopShareNote = async (req, res) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid note id'
+            });
+        }
+
+        const note = await noteModel.findOne({
+            _id: req.params.id,
+            user: req.userId
+        });
+
+        if (!note) {
+            return res.status(404).json({
+                message: 'Note not found'
+            });
+        }
+
+        note.shareToken = null;
+        note.sharedAt = null;
+        await note.save({ timestamps: false });
+
+        res.status(200).json({
+            message: 'Sharing stopped'
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+module.exports = { createNote, getNotes, updateNote, deleteNote, enhanceNoteContent, shareNote, stopShareNote }
