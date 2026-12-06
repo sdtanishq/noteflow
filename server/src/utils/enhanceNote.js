@@ -26,7 +26,10 @@ const enhanceNote = async (title, description) => {
         config: {
             systemInstruction,
             responseMimeType: 'application/json',
-            temperature: 0.3
+            temperature: 0.3,
+            thinkingConfig: {
+                thinkingLevel: 'minimal'
+            }
         }
     });
 
@@ -34,7 +37,7 @@ const enhanceNote = async (title, description) => {
 
     return {
         title: title ? parsed.title.trim().slice(0, 100) : '',
-        description: parsed.description.trim().slice(0, 10000)
+        description: parsed.description.trim().slice(0, 3000)
     }
 }
 

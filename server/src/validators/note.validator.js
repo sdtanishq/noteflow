@@ -8,7 +8,7 @@ const createNoteSchema = z.object({
         .max(100, 'Title must be at most 100 characters'),
     description: z
         .string()
-        .max(10000, 'Description must be at most 10000 characters')
+        .max(3000, 'Description must be at most 3000 characters')
         .default('')
 });
 
@@ -42,7 +42,7 @@ const enhanceNoteSchema = z.object({
         .string({ message: 'Description is required' })
         .trim()
         .min(1, 'Description is required')
-        .max(10000, 'Description must be at most 10000 characters')
+        .max(3000, 'Description must be at most 3000 characters')
 });
 
 module.exports = { createNoteSchema, updateNoteSchema, getNoteSchema, enhanceNoteSchema }
