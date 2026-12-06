@@ -1,8 +1,9 @@
 const mongoose = require('mongoose');
 const noteModel = require('../models/note.model');
-const { createNoteSchema, getNoteSchema, updateNoteSchema } = require('../validators/note.validator');
+const { createNoteSchema, getNoteSchema, updateNoteSchema, enhanceNoteSchema } = require('../validators/note.validator');
 const processImage = require('../utils/processImage');
 const { uploadToImageKit, deleteFromImageKit } = require('../utils/imagekit');
+const { enhanceNote } = require('../utils/enhanceNote');
 
 const createNote = async (req, res) => {
     try {
@@ -211,4 +212,29 @@ const deleteNote = async (req, res) => {
     }
 }
 
-module.exports = { createNote, getNotes, updateNote, deleteNote }
+const enhanceNoteContent = async (req, res) => {
+    const result = enhanceNoteSchema.safeParse(req.body);
+    if (!result.success) {
+        return res.status(400).json({
+            message: result.error.issues[0].message
+        });
+    }
+
+    const { title, description } = result.data;
+
+    try {
+        const enhanced = await enhanceNote(title, description);
+
+        res.status(200).json({
+            message: 'Note enhanced successfully',
+            enhanced
+        });
+    } catch(err){
+        console.error(`AI enhance failed: ${err}`);
+        res.status(502).json({
+            message: 'AI enhancement failed, please try again'
+        });
+    }
+}
+
+module.exports = { createNote, getNotes, updateNote, deleteNote, enhanceNoteContent }
