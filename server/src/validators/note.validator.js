@@ -14,7 +14,7 @@ const createNoteSchema = z.object({
 
 const updateNoteSchema = createNoteSchema.extend({
     removeImage: z
-        .stringbool({error: 'removeImage must be true or false'})
+        .stringbool({ error: 'removeImage must be true or false' })
         .default(false)
 });
 
@@ -39,7 +39,7 @@ const enhanceNoteSchema = z.object({
         .max(100, 'Title must be at most 100 characters')
         .default(''),
     description: z
-        .string({message: 'Description is required'})
+        .string({ message: 'Description is required' })
         .trim()
         .min(1, 'Description is required')
         .max(10000, 'Description must be at most 10000 characters')
