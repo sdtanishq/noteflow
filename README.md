@@ -1,6 +1,6 @@
 # NoteFlow
  
-NoteFlow is a full-stack note-taking application with secure email-OTP authentication, image attachments, AI-powered note enhancement, and read-only note sharing. This repository contains the REST API (`server/`) and, in a later phase, the React client (`client/`).
+NoteFlow is a full-stack note-taking application with secure email-OTP authentication, image attachments, AI-powered note enhancement, read-only note sharing, and branded PDF export. This repository contains the REST API (`server/`) and, in a later phase, the React client (`client/`).
  
 The backend is built with Node.js, Express 5, and MongoDB, and follows a layered structure (routes, controllers, validators, middlewares, utilities) so each concern stays small and testable.
  
@@ -12,16 +12,18 @@ The backend is built with Node.js, Express 5, and MongoDB, and follows a layered
 2. [Tech Stack](#tech-stack)
 3. [Architecture](#architecture)
 4. [Security](#security)
-5. [Image Handling](#image-handling)
-6. [AI Enhancement](#ai-enhancement)
-7. [Note Sharing](#note-sharing)
-8. [API Reference](#api-reference)
-9. [Environment Variables](#environment-variables)
-10. [Getting Started](#getting-started)
-11. [Project Structure](#project-structure)
-12. [Testing](#testing)
-13. [Roadmap](#roadmap)
-14. [Author](#author)
+5. [Feature Details](#feature-details)
+   - [Image Handling](#image-handling)
+   - [AI Enhancement](#ai-enhancement)
+   - [Note Sharing](#note-sharing)
+   - [PDF Export](#pdf-export)
+6. [API Reference](#api-reference)
+7. [Environment Variables](#environment-variables)
+8. [Getting Started](#getting-started)
+9. [Project Structure](#project-structure)
+10. [Testing](#testing)
+11. [Roadmap](#roadmap)
+12. [Author](#author)
  
 ---
  
@@ -34,9 +36,9 @@ The backend is built with Node.js, Express 5, and MongoDB, and follows a layered
 | 3 | Image Upload and Resize | Upload one image per note, validated and compressed with Sharp, stored on ImageKit | Available |
 | 4 | Enhance with AI | Improve a note's spelling, grammar, and clarity using Google AI Studio, returned as a suggestion the user can accept or discard. Rate limited per user | Available |
 | 5 | Read-only Note Sharing | Share a single note through a private link that anyone can open, with or without an account. The owner can stop sharing at any time | Available |
-| 6 | PDF Download | Export a note as a PDF document using PDFKit | Planned |
+| 6 | PDF Download | Export a note as a branded PDF (Image Note or Text Note) generated with PDFKit | Available |
  
-Feature 6 is part of the product plan and is not implemented yet. Additional features may be added over time.
+Additional features may be added over time.
  
 ---
  
@@ -54,11 +56,12 @@ Feature 6 is part of the product plan and is not implemented yet. Additional fea
 | Image Processing | Sharp | Validation, resizing, and compression |
 | Image Storage | ImageKit (`@imagekit/nodejs`) | CDN-backed image hosting |
 | AI | Google AI Studio via `@google/genai` | Note enhancement |
+| PDF | PDFKit with the DM Sans font | Server-side PDF generation |
 | Rate Limiting | express-rate-limit | Per-user limit on the AI endpoint |
 | Configuration | dotenv | Environment variables |
 | Development | nodemon | Auto-restart on file change |
  
-Planned: React (client), Axios, React Router, PDFKit.
+Planned: React (client), Axios, React Router.
  
 ---
  
@@ -73,10 +76,10 @@ Client request
 Route  ->  Middleware (auth, rate limit, upload)  ->  Controller  ->  Validator (Zod)
                                                           |
                                                           v
-                                        Model / Utility (Mongoose, Sharp, ImageKit, Gemini)
+                                  Model / Utility (Mongoose, Sharp, ImageKit, Gemini, PDFKit)
                                                           |
                                                           v
-                                                     JSON response
+                                              JSON or PDF response
 ```
  
 - **Routes** map an HTTP method and path to middleware and a controller.
@@ -84,7 +87,7 @@ Route  ->  Middleware (auth, rate limit, upload)  ->  Controller  ->  Validator 
 - **Controllers** contain the request logic and return the HTTP response.
 - **Validators** define Zod schemas; invalid input returns `400` with the first error message.
 - **Models** define the MongoDB schemas and indexes.
-- **Utilities** wrap external services and shared helpers (email, image processing, ImageKit, Gemini, auth cookie).
+- **Utilities** wrap external services and shared helpers (email, image processing, ImageKit, Gemini, PDF layout, auth cookie).
  
 The API is split into three route groups:
  
@@ -105,6 +108,7 @@ Backend API routes (under `/api`) are separate from the frontend pages (React Ro
 - **No account enumeration on resend:** the resend endpoint always returns `200` with the same message, regardless of whether the email exists.
 - **Session cookies:** the JWT (7-day expiry, payload `{ id }`) is stored in an httpOnly cookie, so client-side JavaScript cannot read it. In production the cookie is `secure` with `sameSite: 'none'`; in development it uses `sameSite: 'lax'`.
 - **Data isolation:** every note query is filtered by both the note id and the authenticated user (`user: req.userId`). A note owned by another user returns `404`, the same as a missing note, so its existence is not revealed. A note id alone never gives access.
+- **Owner-only PDF export:** the PDF route uses the same owner lookup, so only the note's owner can download it.
 - **Share links:** each link uses a random 128-bit token (`crypto.randomBytes(16)`), unrelated to the note id and the JWT secret. The public endpoint returns only the title, description, and image URL, and responses are sent with `Cache-Control: no-store`. Stopping sharing or deleting the note invalidates the link immediately.
 - **Rate limiting:** the AI endpoint allows 10 requests per user every 15 minutes and returns `429` after that, which protects the API quota.
 - **Input validation:** all request bodies are validated with Zod. Emails are trimmed and lowercased. Invalid ObjectIds return `400`.
@@ -114,7 +118,9 @@ Backend API routes (under `/api`) are separate from the frontend pages (React Ro
  
 ---
  
-## Image Handling
+## Feature Details
+ 
+### Image Handling
  
 Images are processed in memory and never written to local disk.
  
@@ -126,9 +132,7 @@ Images are processed in memory and never written to local disk.
  
 On update, a new image replaces the old one, `removeImage=true` clears it, and sending neither keeps it. The old ImageKit file is deleted only after the note is saved successfully. When a note is deleted, its ImageKit file is deleted as well. Failures to delete from ImageKit are logged and do not fail the request.
  
----
- 
-## AI Enhancement
+### AI Enhancement
  
 `POST /api/notes/enhance` improves a note using Google AI Studio through the `@google/genai` SDK.
  
@@ -141,9 +145,7 @@ On update, a new image replaces the old one, `removeImage=true` clears it, and s
 - The endpoint is rate limited to 10 requests per user every 15 minutes. Further requests return `429`.
 - If the AI call fails or returns invalid output, the API responds with `502` and the message `AI enhancement failed, please try again`.
  
----
- 
-## Note Sharing
+### Note Sharing
  
 An owner can share a single note through a read-only link.
  
@@ -158,6 +160,21 @@ Behavior to know:
 - The link always shows the latest version of the note, because it points to the note and not to a copy.
 - Deleting a note also removes its link.
 - The owner's note list includes `shareToken` and `sharedAt`, so the client can show which notes are shared.
+ 
+### PDF Export
+ 
+`GET /api/notes/:id/pdf` generates a PDF of one note on the server with PDFKit and returns it as a file download.
+ 
+- **Layout:** every PDF uses the same fixed template on the app's background color. It shows a tag (`Image Note` or `Text Note`), the title, the image (if any), and the description. Only the tag, image, title, and description change between notes.
+- **Tag rule:** the tag is `Image Note` only when the image is actually placed in the PDF. If the image cannot be downloaded, the PDF is still created as a `Text Note` and the error is logged.
+- **Images:** the note image is downloaded from ImageKit and converted to JPEG with Sharp, because PDFKit embeds only JPEG and PNG. This makes WEBP images work too. The download times out after 10 seconds.
+- **Font:** the PDF embeds DM Sans, matching the app. If the font files are missing, the PDF falls back to Helvetica and a warning is logged, so the download never fails because of a font.
+- **Long notes:** text wraps and continues on new pages with the same background.
+- **Response:** `Content-Type: application/pdf` with `Content-Disposition: attachment`. The file name is built from the title, for example `star-nights.pdf`.
+- **Nothing is stored:** the PDF is generated for each request and streamed to the client.
+- **Access:** the route needs a valid session, and only the note's owner can download it.
+ 
+Known limitation: the embedded font covers Latin characters only, so text in other scripts and emojis do not display correctly in the PDF yet.
  
 ---
  
@@ -197,6 +214,7 @@ All note endpoints require authentication and only work on the signed-in user's 
 | POST | `/api/notes/enhance` | AI enhancement. JSON body: `title` (optional, max 100), `description` (required, max 3000). Does not save. Rate limited to 10 requests per 15 minutes |
 | POST | `/api/notes/:id/share` | Create a share link token for the note, or return the existing one |
 | DELETE | `/api/notes/:id/share` | Stop sharing the note and invalidate its link |
+| GET | `/api/notes/:id/pdf` | Download the note as a PDF file |
  
 ### Shared notes: `/api/share`
  
@@ -204,7 +222,9 @@ All note endpoints require authentication and only work on the signed-in user's 
 |--------|----------|------|-------------|
 | GET | `/api/share/:shareToken` | No | Returns the shared note (`title`, `description`, `imageUrl`). `404` if the link is invalid or removed |
  
-**List response**
+### Example responses
+ 
+**List notes**
  
 ```json
 {
@@ -215,7 +235,7 @@ All note endpoints require authentication and only work on the signed-in user's 
 }
 ```
  
-**Enhance response**
+**Enhance note**
  
 ```json
 {
@@ -227,7 +247,7 @@ All note endpoints require authentication and only work on the signed-in user's 
 }
 ```
  
-**Share response**
+**Share note**
  
 ```json
 {
@@ -236,7 +256,7 @@ All note endpoints require authentication and only work on the signed-in user's 
 }
 ```
  
-**Public shared note response**
+**Public shared note**
  
 ```json
 {
@@ -320,6 +340,8 @@ The API runs at `http://localhost:<PORT>`. Check it with `GET /api/status`.
  
 In development, the OTP is printed in the server terminal instead of being emailed.
  
+The DM Sans font files used for PDF export are included in `server/src/assets/fonts/`, so no extra setup is needed.
+ 
 ---
  
 ## Project Structure
@@ -333,6 +355,10 @@ noteflow/
     ├── package.json
     └── src/
         ├── app.js
+        ├── assets/
+        │   └── fonts/
+        │       ├── DMSans_24pt-Regular.ttf
+        │       └── DMSans_24pt-Bold.ttf
         ├── config/
         │   └── db.js
         ├── controllers/
@@ -353,6 +379,7 @@ noteflow/
         ├── utils/
         │   ├── enhanceNote.js
         │   ├── imagekit.js
+        │   ├── notePdf.js
         │   ├── processImage.js
         │   ├── sendOtp.js
         │   └── setAuthCookie.js
@@ -365,26 +392,24 @@ noteflow/
  
 ## Testing
  
-The API is tested manually with Thunder Client (VS Code). Covered scenarios include:
+The API is tested manually with Thunder Client (VS Code), and PDF output is checked in the browser. Covered scenarios include:
  
 - **Authentication:** register, login, OTP verification, wrong and expired OTP, attempt limit, resend cooldown, session check, logout.
 - **Notes:** create with and without an image, pagination, update (replace, keep, and remove image), delete, invalid id, and access to another user's note.
 - **Images:** oversized files, unsupported types, and fake image files.
 - **AI enhancement:** normal enhancement, description-only input, missing or whitespace description, over-length title and description, prompt-injection text, invalid API key (the server must stay up and return `502`), no session cookie (`401`), rate limit (`429` after the limit), and confirmation that saved notes are unchanged.
 - **Sharing:** creating and reusing a share link, reading a shared note without a session, rejecting malformed tokens, stopping sharing, sharing again with a new token, link removal after the note is deleted, and confirming that a second account gets `404` on another user's share, update, and delete routes.
+- **PDF export:** text note and image note (JPG, PNG, and WEBP), long descriptions across several pages, empty description, special characters in the title (file name), fallback to a Text Note when the image is unavailable, another user's note (`404`), no session (`401`), and an invalid id (`400`).
  
 ---
  
 ## Roadmap
  
-**Planned features**
- 
-- PDF export of a note with PDFKit
- 
 **Planned work**
  
-- React client (signup, login, OTP verification, the notes dashboard, and the public share page), using Axios and React Router
+- React client (signup, login, OTP verification, the notes dashboard with Share, Stop sharing, and Download PDF actions, and the public share page), using Axios and React Router
 - Rate limiting on authentication and public share routes
+- Unicode font support for non-Latin text in PDF export
 - Production-ready email delivery (Ethereal for testing, Brevo for production)
 - CORS configured with credentials and a specific origin
 - Deployment: client on Vercel, API on Render
