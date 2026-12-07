@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const PDFDocument = require('pdfkit');
 const sharp = require('sharp');
 
@@ -15,6 +17,19 @@ const CONTENT_WIDTH = 495;
 const MAX_IMAGE_HEIGHT = 340;
 const IMAGE_RADIUS = 14;
 const TAG_HEIGHT = 22;
+
+const FONT_DIR = path.join(__dirname, '..', 'assets', 'fonts');
+const REGULAR_PATH = path.join(FONT_DIR, 'DMSans_24pt-Regular.ttf');
+const BOLD_PATH = path.join(FONT_DIR, 'DMSans_24pt-Bold.ttf');
+
+const hasCustomFont = fs.existsSync(REGULAR_PATH) && fs.existsSync(BOLD_PATH);
+
+if (!hasCustomFont) {
+    console.warn('DM Sans font files not found, PDF will use Helvetica');
+}
+
+const FONT_REGULAR = hasCustomFont ? 'NoteRegular' : 'Helvetica';
+const FONT_BOLD = hasCustomFont ? 'NoteBold' : 'Helvetica-Bold';
 
 const getImageForPdf = async imageUrl => {
     const response = await fetch(imageUrl, {
@@ -53,13 +68,14 @@ const drawPageBackground = doc => {
 
 const drawTag = (doc, label, y) => {
     doc.save();
-    doc.font('Helvatica-Bold').fontSize(9.5);
+    doc.font(FONT_BOLD).fontSize(9.5);
 
     const width = doc.widthOfString(label) + 26;
+    const textY = y + (TAG_HEIGHT - doc.currentLineHeight()) / 2;
 
     doc.lineWidth(1);
     doc.roundedRect(MARGIN, y, width, TAG_HEIGHT, TAG_HEIGHT / 2).fillAndStroke(THEME.pillFill, THEME.pillBorder);
-    doc.fillColor(THEME.brand).text(label, MARGIN, y + 6, {
+    doc.fillColor(THEME.brand).text(label, MARGIN, textY, {
         width,
         align: 'center',
         lineBreak: false
@@ -71,6 +87,11 @@ const writeNotePdf = (res, note, image) => {
     const doc = new PDFDocument({ size: 'A4', margin: MARGIN });
     doc.pipe(res);
 
+    if (hasCustomFont) {
+        doc.registerFont(FONT_REGULAR, REGULAR_PATH);
+        doc.registerFont(FONT_BOLD, BOLD_PATH);
+    }
+
     doc.on('pageAdded', () => {
         drawPageBackground(doc);
     });
@@ -79,14 +100,14 @@ const writeNotePdf = (res, note, image) => {
     drawTag(doc, image ? 'Image Note' : 'Text Note', MARGIN);
 
     doc
-        .font('Helvetica-Bold')
+        .font(FONT_BOLD)
         .fontSize(28)
         .fillColor(THEME.title)
         .text(note.title, MARGIN, MARGIN + TAG_HEIGHT + 16, {
             width: CONTENT_WIDTH
         });
 
-    let y = doc.y + 18;
+    let y = doc.y + 14;
 
     if (image) {
         const scale = Math.min(
@@ -96,11 +117,10 @@ const writeNotePdf = (res, note, image) => {
         );
         const width = image.width * scale;
         const height = image.height * scale;
-        const x = MARGIN + (CONTENT_WIDTH - width) / 2;
 
         doc.save();
-        doc.roundedRect(x, y, width, height, IMAGE_RADIUS).clip();
-        doc.image(image.buffer, x, y, { width, height });
+        doc.roundedRect(MARGIN, y, width, height, IMAGE_RADIUS).clip();
+        doc.image(image.buffer, MARGIN, y, { width, height });
         doc.restore();
 
         y += height + 22;
@@ -108,7 +128,7 @@ const writeNotePdf = (res, note, image) => {
 
     if (note.description) {
         doc
-            .font('Helvetica')
+            .font(FONT_REGULAR)
             .fontSize(12)
             .fillColor(THEME.body)
             .text(note.description, MARGIN, y, {
