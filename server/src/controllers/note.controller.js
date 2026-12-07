@@ -5,6 +5,7 @@ const processImage = require('../utils/processImage');
 const { uploadToImageKit, deleteFromImageKit } = require('../utils/imagekit');
 const { enhanceNote } = require('../utils/enhanceNote');
 const crypto = require('crypto');
+const { getImageForPdf, writeNotePdf } = require('../utils/notePdf');
 
 const createNote = async (req, res) => {
     try {
@@ -311,4 +312,57 @@ const stopShareNote = async (req, res) => {
     }
 }
 
-module.exports = { createNote, getNotes, updateNote, deleteNote, enhanceNoteContent, shareNote, stopShareNote }
+const downloadNotePdf = async (req, res) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid note id'
+            });
+        }
+
+        const note = await noteModel
+            .findOne({
+                _id: req.params.id,
+                user: req.userId
+            })
+            .select('title description imageUrl')
+            .lean();
+
+        if (!note) {
+            return res.status(404).json({
+                message: 'Note not found'
+            });
+        }
+
+        let image = null;
+        if (note.imageUrl) {
+            try {
+                image = await getImageForPdf(note.imageUrl);
+            } catch (err) {
+                console.error('PDF image failed:', err);
+            }
+        }
+
+        const fileName = note.title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '')
+            .slice(0, 50) || 'note';
+
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="${fileName}.pdf"`);
+
+        writeNotePdf(res, note, image);
+
+    } catch (err) {
+        console.error(err);
+        if (res.headersSent) {
+            return res.end();
+        }
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+module.exports = { createNote, getNotes, updateNote, deleteNote, enhanceNoteContent, shareNote, stopShareNote, downloadNotePdf }

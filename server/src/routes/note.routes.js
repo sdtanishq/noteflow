@@ -1,6 +1,6 @@
 const express = require('express');
 const authMiddleware = require('../middlewares/auth.middleware');
-const { createNote, getNotes, updateNote, deleteNote, enhanceNoteContent, shareNote, stopShareNote } = require('../controllers/note.controller');
+const { createNote, getNotes, updateNote, deleteNote, enhanceNoteContent, shareNote, stopShareNote, downloadNotePdf } = require('../controllers/note.controller');
 const uploadImage = require('../middlewares/upload.middleware');
 const { aiLimiter } = require('../middlewares/rateLimit.middleware');
 
@@ -13,5 +13,6 @@ router.delete('/:id', authMiddleware, deleteNote);
 router.post('/enhance', authMiddleware, aiLimiter, enhanceNoteContent);
 router.post('/:id/share', authMiddleware, shareNote);
 router.delete('/:id/share', authMiddleware, stopShareNote);
+router.get('/:id/pdf', authMiddleware, downloadNotePdf);
 
 module.exports = router
