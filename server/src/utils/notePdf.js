@@ -8,14 +8,20 @@ const THEME = {
     brand: '#7e0707',
     pillFill: '#f7e4e4',
     pillBorder: '#e9c6c6',
+    frameFill: '#f7e4e4',
+    frameBorder: '#e9c6c6',
     title: '#14183a',
     body: '#2b2f4a'
 }
 
+const CM = 28.3465;
 const MARGIN = 50;
 const CONTENT_WIDTH = 495;
-const MAX_IMAGE_HEIGHT = 340;
-const IMAGE_RADIUS = 14;
+const FRAME_PADDING = 0.5 * CM;
+const MAX_IMAGE_WIDTH = CONTENT_WIDTH - FRAME_PADDING * 2;
+const MAX_IMAGE_HEIGHT = 300;
+const FRAME_RADIUS = 16;
+const IMAGE_RADIUS = 8;
 const TAG_HEIGHT = 22;
 
 const FONT_DIR = path.join(__dirname, '..', 'assets', 'fonts');
@@ -83,6 +89,37 @@ const drawTag = (doc, label, y) => {
     doc.restore();
 }
 
+const drawImageFrame = (doc, image, y) => {
+    const scale = Math.min(
+        MAX_IMAGE_WIDTH / image.width,
+        MAX_IMAGE_HEIGHT / image.height,
+        1
+    );
+    const width = image.width * scale;
+    const height = image.height * scale;
+
+    const frameWidth = width + FRAME_PADDING * 2;
+    const frameHeight = height + FRAME_PADDING * 2;
+    const frameX = MARGIN + (CONTENT_WIDTH - frameWidth) / 2;
+
+    doc.save();
+    doc.lineWidth(1);
+    doc
+        .roundedRect(frameX, y, frameWidth, frameHeight, FRAME_RADIUS)
+        .fillAndStroke(THEME.frameFill, THEME.frameBorder);
+    doc.restore();
+
+    const imageX = frameX + FRAME_PADDING;
+    const imageY = y + FRAME_PADDING;
+
+    doc.save();
+    doc.roundedRect(imageX, imageY, width, height, IMAGE_RADIUS).clip();
+    doc.image(image.buffer, imageX, imageY, { width, height });
+    doc.restore();
+
+    return frameHeight;
+}
+
 const writeNotePdf = (res, note, image) => {
     const doc = new PDFDocument({ size: 'A4', margin: MARGIN });
     doc.pipe(res);
@@ -110,20 +147,8 @@ const writeNotePdf = (res, note, image) => {
     let y = doc.y + 14;
 
     if (image) {
-        const scale = Math.min(
-            CONTENT_WIDTH / image.width,
-            MAX_IMAGE_HEIGHT / image.height,
-            1
-        );
-        const width = image.width * scale;
-        const height = image.height * scale;
-
-        doc.save();
-        doc.roundedRect(MARGIN, y, width, height, IMAGE_RADIUS).clip();
-        doc.image(image.buffer, MARGIN, y, { width, height });
-        doc.restore();
-
-        y += height + 22;
+        const frameHeight = drawImageFrame(doc, image, y);
+        y += frameHeight + 22;
     }
 
     if (note.description) {
@@ -133,7 +158,8 @@ const writeNotePdf = (res, note, image) => {
             .fillColor(THEME.body)
             .text(note.description, MARGIN, y, {
                 width: CONTENT_WIDTH,
-                lineGap: 5
+                lineGap: 5,
+                align: 'justify'
             });
     }
 
