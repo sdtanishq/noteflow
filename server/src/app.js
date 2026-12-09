@@ -5,6 +5,7 @@ const noteRoutes = require('./routes/note.routes');
 const shareRoutes = require('./routes/share.routes');
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json());
 app.use(cookieParser());
 
