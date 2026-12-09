@@ -75,7 +75,7 @@ const getNotes = async (req, res) => {
 
         const notes = await noteModel
             .find(filter)
-            .sort({ createdAt: -1 })
+            .sort({ isPinned: -1, pinnedAt: 1, createdAt: -1 })
             .skip((page - 1) * limit)
             .limit(limit)
             .lean();
@@ -365,4 +365,82 @@ const downloadNotePdf = async (req, res) => {
     }
 }
 
-module.exports = { createNote, getNotes, updateNote, deleteNote, enhanceNoteContent, shareNote, stopShareNote, downloadNotePdf }
+const pinNote = async (req, res) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid note id'
+            });
+        }
+
+        const note = await noteModel.findOne({
+            _id: req.params.id,
+            user: req.userId
+        });
+
+        if (!note) {
+            return res.status(404).json({
+                message: 'Note not found'
+            });
+        }
+
+        if (!note.isPinned) {
+            note.isPinned = true;
+            note.pinnedAt = new Date();
+            await note.save({ timestamps: false });
+        }
+
+        res.status(200).json({
+            message: 'Note pinned',
+            isPinned: note.isPinned,
+            pinnedAt: note.pinnedAt
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+const unpinNote = async (req, res) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid note id'
+            });
+        }
+
+        const note = await noteModel.findOne({
+            _id: req.params.id,
+            user: req.userId
+        });
+
+        if (!note) {
+            return res.status(404).json({
+                message: 'Note not found'
+            });
+        }
+
+        if (note.isPinned) {
+            note.isPinned = false;
+            note.pinnedAt = null;
+            await note.save({ timestamps: false });
+        }
+
+        res.status(200).json({
+            message: 'Note unpinned',
+            isPinned: note.isPinned,
+            pinnedAt: note.pinnedAt
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+module.exports = { createNote, getNotes, updateNote, deleteNote, enhanceNoteContent, shareNote, stopShareNote, downloadNotePdf, pinNote, unpinNote }
