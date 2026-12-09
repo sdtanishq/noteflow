@@ -7,6 +7,25 @@ const { enhanceNote } = require('../utils/enhanceNote');
 const crypto = require('crypto');
 const { getImageForPdf, writeNotePdf } = require('../utils/notePdf');
 
+const findMyNote = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        res.status(400).json({ message: 'Invalid note id' });
+        return null;
+    }
+
+    const note = await noteModel.findOne({
+        _id: req.params.id,
+        user: req.userId
+    });
+
+    if (!note) {
+        res.status(404).json({ message: 'Note not found' });
+        return null;
+    }
+
+    return note;
+};
+
 const createNote = async (req, res) => {
     try {
         const result = createNoteSchema.safeParse(req.body);
@@ -24,7 +43,7 @@ const createNote = async (req, res) => {
         if (req.file) {
             let processed;
             try {
-                processed = await processImage(req.file.buffer, req.file.mimetype);
+                processed = await processImage(req.file.buffer);
             } catch (err) {
                 return res.status(400).json({
                     message: 'Invalid image file'
@@ -99,12 +118,6 @@ const getNotes = async (req, res) => {
 
 const updateNote = async (req, res) => {
     try {
-        if (!mongoose.isValidObjectId(req.params.id)) {
-            return res.status(400).json({
-                message: 'Invalid note id'
-            });
-        }
-
         const result = updateNoteSchema.safeParse(req.body);
         if (!result.success) {
             return res.status(400).json({
@@ -114,23 +127,15 @@ const updateNote = async (req, res) => {
 
         const { title, description, removeImage } = result.data;
 
-        const note = await noteModel.findOne({
-            _id: req.params.id,
-            user: req.userId
-        });
-
-        if (!note) {
-            return res.status(404).json({
-                message: 'Note not found'
-            });
-        }
+        const note = await findMyNote(req, res);
+        if (!note) return;
 
         const oldFileId = note.imageFileId;
 
         if (req.file) {
             let processed;
             try {
-                processed = await processImage(req.file.buffer, req.file.mimetype);
+                processed = await processImage(req.file.buffer);
             } catch (err) {
                 return res.status(400).json({
                     message: 'Invalid image file'
@@ -241,22 +246,8 @@ const enhanceNoteContent = async (req, res) => {
 
 const shareNote = async (req, res) => {
     try {
-        if (!mongoose.isValidObjectId(req.params.id)) {
-            return res.status(400).json({
-                message: 'Invalid note id'
-            });
-        }
-
-        const note = await noteModel.findOne({
-            _id: req.params.id,
-            user: req.userId
-        });
-
-        if (!note) {
-            return res.status(404).json({
-                message: 'Note not found'
-            });
-        }
+        const note = await findMyNote(req, res);
+        if (!note) return;
 
         if (!note.shareToken) {
             note.shareToken = crypto.randomBytes(16).toString('hex');
@@ -279,22 +270,8 @@ const shareNote = async (req, res) => {
 
 const stopShareNote = async (req, res) => {
     try {
-        if (!mongoose.isValidObjectId(req.params.id)) {
-            return res.status(400).json({
-                message: 'Invalid note id'
-            });
-        }
-
-        const note = await noteModel.findOne({
-            _id: req.params.id,
-            user: req.userId
-        });
-
-        if (!note) {
-            return res.status(404).json({
-                message: 'Note not found'
-            });
-        }
+        const note = await findMyNote(req, res);
+        if (!note) return;
 
         note.shareToken = null;
         note.sharedAt = null;
@@ -367,22 +344,8 @@ const downloadNotePdf = async (req, res) => {
 
 const pinNote = async (req, res) => {
     try {
-        if (!mongoose.isValidObjectId(req.params.id)) {
-            return res.status(400).json({
-                message: 'Invalid note id'
-            });
-        }
-
-        const note = await noteModel.findOne({
-            _id: req.params.id,
-            user: req.userId
-        });
-
-        if (!note) {
-            return res.status(404).json({
-                message: 'Note not found'
-            });
-        }
+        const note = await findMyNote(req, res);
+        if (!note) return;
 
         if (!note.isPinned) {
             note.isPinned = true;
@@ -406,22 +369,8 @@ const pinNote = async (req, res) => {
 
 const unpinNote = async (req, res) => {
     try {
-        if (!mongoose.isValidObjectId(req.params.id)) {
-            return res.status(400).json({
-                message: 'Invalid note id'
-            });
-        }
-
-        const note = await noteModel.findOne({
-            _id: req.params.id,
-            user: req.userId
-        });
-
-        if (!note) {
-            return res.status(404).json({
-                message: 'Note not found'
-            });
-        }
+        const note = await findMyNote(req, res);
+        if (!note) return;
 
         if (note.isPinned) {
             note.isPinned = false;
