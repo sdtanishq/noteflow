@@ -3,11 +3,7 @@ const sharp = require('sharp');
 const MAX_SIZE = 500 * 1024;
 const MAX_WIDTH = 1600;
 
-const extensions = {
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/webp': 'webp'
-};
+const allowedFormats = ['jpeg', 'png', 'webp'];
 
 const compressImage = async (buffer) => {
     let output = await sharp(buffer, { sequentialRead: true })
@@ -35,11 +31,11 @@ const compressImage = async (buffer) => {
     return output;
 };
 
-const processImage = async (buffer, mimetype) => {
-    await sharp(buffer).metadata();
+const processImage = async (buffer) => {
+    const { format } = await sharp(buffer).metadata();
 
-    if (buffer.length <= MAX_SIZE) {
-        return { buffer, extension: extensions[mimetype] };
+    if (!allowedFormats.includes(format)) {
+        throw new Error('Unsupported image format');
     }
 
     const compressed = await compressImage(buffer);
