@@ -11,7 +11,7 @@ const registerSchema = z.object({
         .string('Name is required')
         .trim()
         .min(3, 'Name must be at least 3 characters')
-        .max(50, 'Name must be at most 20 characters'),
+        .max(20, 'Name must be at most 20 characters'),
     email: emailSchema,
     password: z
         .string({ message: 'Password is required' })

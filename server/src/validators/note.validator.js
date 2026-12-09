@@ -22,7 +22,7 @@ const getNoteSchema = z.object({
     page: z.coerce
         .number({ error: 'Page must be a number' })
         .int('Page must be a whole number')
-        .min('Page must be at least 1')
+        .min(1, 'Page must be at least 1')
         .default(1),
     limit: z.coerce
         .number({ error: 'Limit must be a number' })
