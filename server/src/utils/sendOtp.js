@@ -19,7 +19,9 @@ const sendOtp = async (user) => {
 
     await user.save();
 
-    console.log(`OTP (dev only): ${otp}`);
+    if (process.env.NODE_ENV !== 'production') {
+        console.log(`OTP (dev only): ${otp}`);
+    }
 
     await transporter.sendMail({
         from: process.env.EMAIL_USER,
