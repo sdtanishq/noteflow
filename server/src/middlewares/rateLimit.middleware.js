@@ -11,4 +11,46 @@ const aiLimiter = rateLimit({
     })
 });
 
-module.exports = { aiLimiter }
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    skipSuccessfulRequests: true,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (req, res) => res.status(429).json({
+        message: 'Too many login attempts, please try again later'
+    })
+});
+
+const registerLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 10,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (req, res) => res.status(429).json({
+        message: 'Too many registration attempts, please try again later'
+    })
+});
+
+const verifyOtpLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    skipSuccessfulRequests: true,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (req, res) => res.status(429).json({
+        message: 'Too many OTP attempts, please try again later'
+    })
+});
+
+const resendOtpLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (req, res) => res.status(429).json({
+        message: 'Too many OTP requests, please try again later'
+    })
+});
+
+module.exports = { aiLimiter, loginLimiter, registerLimiter, verifyOtpLimiter, resendOtpLimiter }
