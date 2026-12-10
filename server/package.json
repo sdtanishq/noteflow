@@ -1,17 +1,25 @@
 {
-  "name": "server",
+  "name": "noteflow-server",
   "version": "1.0.0",
-  "description": "",
+  "description": "Backend API for NoteFlow with authentication, image upload, AI enhancement, sharing, and PDF export",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node index.js",
     "dev": "nodemon index.js"
   },
-  "keywords": [],
+  "keywords": [
+    "nodejs",
+    "express",
+    "mongodb",
+    "mongoose",
+    "noteflow"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "dependencies": {
     "@google/genai": "^3.7.0",
     "@imagekit/nodejs": "^7.15.0",
@@ -24,9 +32,11 @@
     "mongoose": "^9.13.1",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.2",
-    "nodemon": "^3.1.14",
     "pdfkit": "^0.21.0",
     "sharp": "^0.35.6",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }
