@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fredoka";
+
+@theme {
+  --font-brand: "Fredoka Variable", ui-sans-serif, system-ui, sans-serif;
+}
