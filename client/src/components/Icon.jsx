@@ -15,6 +15,7 @@ const Icon = ({ name, size = 20 }) => {
         text: <><path d="M5 5h14M12 5v14M8.5 19h7" /></>,
         x: <path d="m7 7 10 10M17 7 7 17" />,
         check: <path d="m5 12 4.5 4.5L19 7" />,
+        search: <><circle cx="11" cy="11" r="7.5" /><path d="m20 20-3.7-3.7" /></>,
     }
 
     return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
