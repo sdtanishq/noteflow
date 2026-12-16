@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import Icon from "./Icon"
 
 const NoteDetail = ({ note }) => {
@@ -9,9 +10,9 @@ const NoteDetail = ({ note }) => {
     return (
         <section className="mx-auto w-[calc(100%-16px)] pt-3 pb-6 sm:w-[min(860px,calc(100%-32px))] sm:pt-7.5 sm:pb-17.5">
             {/* Back Button */}
-            <button className="mb-3 inline-flex items-center gap-1.5 rounded-full border-0 bg-transparent py-2 pr-3.5 pl-2 text-[#687796] transition duration-200 hover:bg-[#fbf1f1] hover:text-[#7e0707] sm:mb-5.5">
+            <Link to="/" className="mb-3 inline-flex items-center gap-1.5 rounded-full border-0 bg-transparent py-2 pr-3.5 pl-2 text-[#687796] transition duration-200 hover:bg-[#fbf1f1] hover:text-[#7e0707] sm:mb-5.5">
                 <Icon name="back" size={18} /> Back to notes
-            </button>
+            </Link>
 
             <div className="rounded-2xl border border-[#f3dcdc] bg-[#fdf8f8] p-3.5 shadow-[0_14px_40px_rgba(126,7,7,0.07)] sm:rounded-[22px] sm:p-7">
 

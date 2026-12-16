@@ -1,6 +1,11 @@
+import { useLocation } from "react-router-dom";
 import Icon from "../components/Icon";
 
 const Header = ({ tab, setTab }) => {
+
+    const { pathname } = useLocation();
+    const isHome = pathname === "/";
+
     return (
         <header className="sticky top-0 z-5 flex h-14 items-center justify-between border-b border-[#e4edf5] bg-white px-4 shadow-[0_2px_12px_rgba(82,101,137,0.06)] sm:h-17.5 sm:justify-start sm:bg-white/83 sm:px-7 sm:backdrop-blur-2xl">
 
@@ -15,16 +20,18 @@ const Header = ({ tab, setTab }) => {
             </div>
 
             {/* Navigation */}
-            <nav className="fixed inset-x-0 bottom-0 z-50 flex h-14 justify-center gap-3 border-t border-[#e4edf5] bg-white/83 shadow-[0_-4px_20px_rgba(82,101,137,0.12)] backdrop-blur-2xl sm:static sm:ml-auto sm:h-full sm:justify-start sm:border-t-0 sm:bg-transparent sm:shadow-none sm:backdrop-blur-none md:ml-0">
-                {["All Notes", "Image Notes", "Text Notes"].map(item => (
-                    <button key={item} type="button" onClick={() => setTab(item)} className={`relative h-full border-0 bg-transparent px-2 text-xs sm:px-3.5 sm:text-[15px] cursor-pointer ${tab === item ? "text-[#7e0707] after:absolute after:bottom-1.5 after:left-3 after:right-3 after:h-0.75 after:rounded-[3px] after:bg-[#7e0707]" : "text-[#586482]"}`}>
-                        {item}
-                    </button>
-                ))}
-            </nav>
+            {isHome && (
+                <nav className="fixed inset-x-0 bottom-0 z-50 flex h-14 justify-center gap-3 border-t border-[#e4edf5] bg-white/83 shadow-[0_-4px_20px_rgba(82,101,137,0.12)] backdrop-blur-2xl sm:static sm:ml-auto sm:h-full sm:justify-start sm:border-t-0 sm:bg-transparent sm:shadow-none sm:backdrop-blur-none md:ml-0">
+                    {["All Notes", "Image Notes", "Text Notes"].map(item => (
+                        <button key={item} type="button" onClick={() => setTab(item)} className={`relative h-full border-0 bg-transparent px-2 text-xs sm:px-3.5 sm:text-[15px] cursor-pointer ${tab === item ? "text-[#7e0707] after:absolute after:bottom-1.5 after:left-3 after:right-3 after:h-0.75 after:rounded-[3px] after:bg-[#7e0707]" : "text-[#586482]"}`}>
+                            {item}
+                        </button>
+                    ))}
+                </nav>
+            )}
 
             {/* Toggle and profile */}
-            <div className="flex items-center gap-3 text-[13px] md:ml-auto">
+            <div className={`flex items-center gap-3 text-[13px] ${isHome ? "md:ml-auto" : "ml-auto"}`}>
                 <button type="button" aria-label="Create note" className="text-slate-500 transition-colors hover:text-slate-700 sm:hidden cursor-pointer">
                     <Icon name="plusCircle" />
                 </button>
