@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Routes, Route, useParams } from "react-router-dom"
+import api from "./api"
 import Header from "./sections/Header"
 import Sidebar from "./sections/Sidebar"
 import StatsCard from "./sections/StatsCard"
@@ -28,6 +29,13 @@ const App = () => {
   const [notes, setNotes] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api.get("/api/notes")
+      .then(res => setNotes(res.data.notes.map(formatNote)))
+      .catch(err => console.error(err.response?.data?.message || err.message))
+      .finally(() => setLoading(false));
+  }, []);
 
   return (
     <main className="min-h-screen pb-20 sm:pb-0 select-none">
