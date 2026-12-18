@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 import NoteForm from "../sections/NoteForm"
 
-const CreateNoteDialog = ({ open, onClose, onCreated }) => {
+const NoteDialog = ({ open, onClose, onCreated }) => {
     const ref = useRef(null);
 
     useEffect(() => {
@@ -27,4 +27,4 @@ const CreateNoteDialog = ({ open, onClose, onCreated }) => {
     )
 }
 
-export default CreateNoteDialog
+export default NoteDialog

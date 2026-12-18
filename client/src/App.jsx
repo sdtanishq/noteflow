@@ -9,7 +9,7 @@ import Search from "./sections/Search"
 import NotesGrid from "./sections/NotesGrid"
 import NoteDetail from "./components/NoteDetail"
 import Authentication from "./auth/Authentication"
-import CreateNoteDialog from "./components/CreateNoteDialog"
+import NoteDialog from "./components/NoteDialog"
 
 const formatNote = note => {
   const created = new Date(note.createdAt);
@@ -112,7 +112,7 @@ const App = () => {
   return (
     <main className="min-h-screen pb-20 sm:pb-0 select-none">
       <Header tab={tab} setTab={setTab} user={user} onLogout={logout} onCreate={() => setCreateOpen(true)} />
-      <CreateNoteDialog open={createOpen} onClose={() => setCreateOpen(false)} onCreated={addNote} />
+      <NoteDialog open={createOpen} onClose={() => setCreateOpen(false)} onCreated={addNote} />
 
       <Routes>
         <Route path="/" element={
