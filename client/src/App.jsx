@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Routes, Route, useParams, useLocation, useNavigate } from "react-router-dom"
+import { useConfirm } from "./components/ConfirmProvider"
 import api from "./api"
 import Header from "./sections/Header"
 import Sidebar from "./sections/Sidebar"
@@ -21,7 +22,7 @@ const formatNote = note => {
   }
 }
 
-const DetailPage = ({ notes, loading }) => {
+const DetailPage = ({ notes, loading, onDelete }) => {
   const { id } = useParams();
   const note = notes.find(n => n._id === id);
 
@@ -33,7 +34,7 @@ const DetailPage = ({ notes, loading }) => {
     );
   }
 
-  return <NoteDetail note={note} />
+  return <NoteDetail note={note} onDelete={() => onDelete(note._id)} />
 }
 
 const App = () => {
@@ -45,8 +46,27 @@ const App = () => {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
+  const confirm = useConfirm();
 
   const addNote = note => setNotes(prev => [formatNote(note), ...prev]);
+
+  const deleteNote = async id => {
+    const ok = await confirm({
+      title: "Delete this note?",
+      message: "This can't be undone.",
+      confirmText: "Delete"
+    });
+    if (!ok) return;
+
+    try {
+      await api.delete(`/api/notes/${id}`);
+      if (pathname !== "/") navigate("/");
+      setNotes(prev => prev.filter(n => n._id !== id));
+    } catch (err) {
+      if (err.response?.status === 401) navigate("/login", { replace: true });
+      else alert(err.response?.data?.message || "Could not delete note");
+    }
+  }
 
   useEffect(() => {
     if (pathname === "/login") return;
@@ -81,12 +101,12 @@ const App = () => {
                 <Search search={search} setSearch={setSearch} />
               </div>
 
-              <NotesGrid tab={tab} search={search} notes={notes} />
+              <NotesGrid tab={tab} search={search} notes={notes} onDelete={deleteNote} />
             </section>
           </div>
         } />
 
-        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} />} />
+        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} />} />
       </Routes>
     </main>
   )

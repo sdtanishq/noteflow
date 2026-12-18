@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import Icon from "./Icon"
 
-const NoteDetail = ({ note }) => {
+const NoteDetail = ({ note, onDelete }) => {
 
     if (!note) return null;
 
@@ -41,7 +41,7 @@ const NoteDetail = ({ note }) => {
                         </button>
 
                         {/* Delete Button */}
-                        <button type="button" className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#7e0707] bg-[#7e0707] px-2 text-[13px] font-medium whitespace-nowrap text-white transition duration-200 hover:-translate-y-px hover:border-[#5a0505] hover:bg-[#5a0505] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
+                        <button type="button" onClick={onDelete} className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#7e0707] bg-[#7e0707] px-2 text-[13px] font-medium whitespace-nowrap text-white transition duration-200 hover:-translate-y-px hover:border-[#5a0505] hover:bg-[#5a0505] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
                             <Icon name="trash" size={22} />Delete
                         </button>
                     </div>
