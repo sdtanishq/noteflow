@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AuthIcon, AuthLayout, authSubtitle, authTitle, footerLink, footerRow, inputField, inputWrapper, submitButton } from "./AuthShared";
 
-export default function SignUp({ name, setName, email, setEmail, password, setPassword, onSubmit, onSwitch }) {
+export default function SignUp({ name, setName, email, setEmail, password, setPassword, onSubmit, onSwitch, error }) {
 
     const [showPassword, setShowPassword] = useState(false);
 
@@ -48,6 +48,8 @@ export default function SignUp({ name, setName, email, setEmail, password, setPa
                     Create Account
                 </button>
             </div>
+
+            {error && <p role="alert" className="mt-3 text-center text-sm text-red-700">{error}</p>}
 
             <p className={`${footerRow} mt-4 sm:mt-5`}>
                 Already have an account?
