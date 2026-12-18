@@ -11,7 +11,7 @@ const transporter = nodemailer.createTransport({
 });
 
 const sendOtp = async (user) => {
-    const otp = crypto.randomInt(1000, 10000).toString();
+    const otp = crypto.randomInt(100000, 1000000).toString();
 
     user.otp = await bcrypt.hash(otp, 10);
     user.otpExpires = Date.now() + 5 * 60 * 1000;

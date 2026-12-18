@@ -32,7 +32,7 @@ const loginSchema = z.object({
 
 const verifyOtpSchema = z.object({
     email: emailSchema,
-    otp: z.coerce.string().regex(/^\d{4}$/, 'OTP must be 4 digits')
+    otp: z.coerce.string().regex(/^\d{6}$/, 'OTP must be 6 digits')
 });
 
 const resendOtpSchema = z.object({
