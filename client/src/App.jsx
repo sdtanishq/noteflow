@@ -44,9 +44,14 @@ const App = () => {
   const [notes, setNotes] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     if (pathname === "/login") return;
+
+    api.get("/api/auth/check-auth")
+      .then(res => setUser(res.data.user))
+      .catch(() => { });
 
     api.get("/api/notes")
       .then(res => setNotes(res.data.notes.map(formatNote)))
@@ -61,7 +66,7 @@ const App = () => {
 
   return (
     <main className="min-h-screen pb-20 sm:pb-0 select-none">
-      <Header tab={tab} setTab={setTab} />
+      <Header tab={tab} setTab={setTab} user={user} />
 
       <Routes>
         <Route path="/" element={

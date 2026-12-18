@@ -1,10 +1,13 @@
 import { useLocation } from "react-router-dom";
 import Icon from "../components/Icon";
 
-const Header = ({ tab, setTab }) => {
+const Header = ({ tab, setTab, user }) => {
 
     const { pathname } = useLocation();
     const isHome = pathname === "/";
+
+    const name = user?.name || "";
+    const initials = name.split(" ").filter(Boolean).slice(0, 2).map(word => word[0].toUpperCase()).join("");
 
     return (
         <header className="sticky top-0 z-5 flex h-14 items-center justify-between border-b border-[#e4edf5] bg-white px-4 shadow-[0_2px_12px_rgba(82,101,137,0.06)] sm:h-17.5 sm:justify-start sm:bg-white/83 sm:px-7 sm:backdrop-blur-2xl">
@@ -43,12 +46,12 @@ const Header = ({ tab, setTab }) => {
                 <button type="button" aria-label="Open profile menu" className="flex items-center gap-2.5 sm:rounded-lg sm:bg-[#fff3f3] sm:px-3 sm:py-2 sm:shadow-sm sm:transition-colors sm:hover:bg-[#fde5e5] cursor-pointer">
 
                     <div className="grid size-7 shrink-0 place-items-center rounded-full bg-[#7e0707] text-[11px] font-semibold leading-none text-white">
-                        TS
+                        {initials}
                     </div>
 
                     <div className="hidden items-center gap-1 sm:flex">
                         <span className="font-medium text-sm tracking-wide">
-                            Tanishq Shrivastava
+                            {name}
                         </span>
                     </div>
 
