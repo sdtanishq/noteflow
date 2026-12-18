@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Routes, Route, useParams } from "react-router-dom"
+import { Routes, Route, useParams, useLocation, useNavigate } from "react-router-dom"
 import api from "./api"
 import Header from "./sections/Header"
 import Sidebar from "./sections/Sidebar"
@@ -7,6 +7,19 @@ import StatsCard from "./sections/StatsCard"
 import Search from "./sections/Search"
 import NotesGrid from "./sections/NotesGrid"
 import NoteDetail from "./components/NoteDetail"
+import Authentication from "./auth/Authentication"
+
+const formatNote = note => {
+  const created = new Date(note.createdAt);
+
+  return {
+    ...note,
+    image: note.imageUrl,
+    type: note.imageUrl ? "Image" : "Text",
+    date: created.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+    time: created.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
+  }
+}
 
 const DetailPage = ({ notes, loading }) => {
   const { id } = useParams();
@@ -25,17 +38,26 @@ const DetailPage = ({ notes, loading }) => {
 
 const App = () => {
 
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [tab, setTab] = useState("All Notes");
   const [notes, setNotes] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (pathname === "/login") return;
+
     api.get("/api/notes")
       .then(res => setNotes(res.data.notes.map(formatNote)))
-      .catch(err => console.error(err.response?.data?.message || err.message))
+      .catch(err => {
+        if (err.response?.status === 401) navigate("/login", { replace: true });
+        else console.error(err.response?.data?.message || err.message);
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [pathname]);
+
+  if (pathname === "/login") return <Authentication />;
 
   return (
     <main className="min-h-screen pb-20 sm:pb-0 select-none">
