@@ -1,7 +1,7 @@
 import { useLocation } from "react-router-dom";
 import Icon from "../components/Icon";
 
-const Header = ({ tab, setTab, user, onLogout }) => {
+const Header = ({ tab, setTab, user, onLogout, onCreate }) => {
 
     const { pathname } = useLocation();
     const isHome = pathname === "/";
@@ -35,7 +35,7 @@ const Header = ({ tab, setTab, user, onLogout }) => {
 
             {/* Toggle and profile */}
             <div className={`flex items-center gap-3 text-[13px] ${isHome ? "md:ml-auto" : "ml-auto"}`}>
-                <button type="button" aria-label="Create note" className="text-slate-500 transition-colors hover:text-slate-700 sm:hidden cursor-pointer">
+                <button type="button" onClick={onCreate} aria-label="Create note" className="text-slate-500 transition-colors hover:text-slate-700 sm:hidden cursor-pointer">
                     <Icon name="plusCircle" />
                 </button>
 

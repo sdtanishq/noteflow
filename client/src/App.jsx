@@ -9,6 +9,7 @@ import Search from "./sections/Search"
 import NotesGrid from "./sections/NotesGrid"
 import NoteDetail from "./components/NoteDetail"
 import Authentication from "./auth/Authentication"
+import CreateNoteDialog from "./components/CreateNoteDialog"
 
 const formatNote = note => {
   const created = new Date(note.createdAt);
@@ -47,6 +48,7 @@ const App = () => {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const confirm = useConfirm();
+  const [createOpen, setCreateOpen] = useState(false);
 
   const addNote = note => setNotes(prev => [formatNote(note), ...prev]);
 
@@ -83,7 +85,7 @@ const App = () => {
       setNotes([]);
       setUser(null);
       navigate("/login", { replace: true });
-      
+
     } catch (err) {
       alert(err.response?.data?.message || "Could not log out");
     }
@@ -109,7 +111,8 @@ const App = () => {
 
   return (
     <main className="min-h-screen pb-20 sm:pb-0 select-none">
-      <Header tab={tab} setTab={setTab} user={user} onLogout={logout} />
+      <Header tab={tab} setTab={setTab} user={user} onLogout={logout} onCreate={() => setCreateOpen(true)} />
+      <CreateNoteDialog open={createOpen} onClose={() => setCreateOpen(false)} onCreated={addNote} />
 
       <Routes>
         <Route path="/" element={
