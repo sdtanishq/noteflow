@@ -1,7 +1,7 @@
 import { useLocation } from "react-router-dom";
 import Icon from "../components/Icon";
 
-const Header = ({ tab, setTab, user }) => {
+const Header = ({ tab, setTab, user, onLogout }) => {
 
     const { pathname } = useLocation();
     const isHome = pathname === "/";
@@ -43,7 +43,7 @@ const Header = ({ tab, setTab, user }) => {
                     <Icon name="moon" />
                 </button>
 
-                <button type="button" aria-label="Open profile menu" className="flex items-center gap-2.5 sm:rounded-lg sm:bg-[#fff3f3] sm:px-3 sm:py-2 sm:shadow-sm sm:transition-colors sm:hover:bg-[#fde5e5] cursor-pointer">
+                <button type="button" onClick={onLogout} aria-label="Log out" className="flex items-center gap-2.5 sm:rounded-lg sm:bg-[#fff3f3] sm:px-3 sm:py-2 sm:shadow-sm sm:transition-colors sm:hover:bg-[#fde5e5] cursor-pointer">
 
                     <div className="grid size-7 shrink-0 place-items-center rounded-full bg-[#7e0707] text-[11px] font-semibold leading-none text-white">
                         {initials}

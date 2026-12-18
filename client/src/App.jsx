@@ -62,11 +62,32 @@ const App = () => {
       await api.delete(`/api/notes/${id}`);
       if (pathname !== "/") navigate("/");
       setNotes(prev => prev.filter(n => n._id !== id));
+
     } catch (err) {
       if (err.response?.status === 401) navigate("/login", { replace: true });
       else alert(err.response?.data?.message || "Could not delete note");
     }
   }
+
+  const logout = async () => {
+    const ok = await confirm({
+      title: "Log out?",
+      message: "You'll need to log in again to see your notes.",
+      confirmText: "Log out",
+      icon: "logout"
+    });
+    if (!ok) return;
+
+    try {
+      await api.post("/api/auth/logout");
+      setNotes([]);
+      setUser(null);
+      navigate("/login", { replace: true });
+      
+    } catch (err) {
+      alert(err.response?.data?.message || "Could not log out");
+    }
+  };
 
   useEffect(() => {
     if (pathname === "/login") return;
@@ -88,7 +109,7 @@ const App = () => {
 
   return (
     <main className="min-h-screen pb-20 sm:pb-0 select-none">
-      <Header tab={tab} setTab={setTab} user={user} />
+      <Header tab={tab} setTab={setTab} user={user} onLogout={logout} />
 
       <Routes>
         <Route path="/" element={

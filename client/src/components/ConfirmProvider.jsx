@@ -40,7 +40,7 @@ export const ConfirmProvider = ({ children }) => {
             >
                 <div className="p-5 text-center sm:p-6">
                     <div className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-[#fbf1f1] text-[#7e0707] shadow-[inset_0_0_0_1px_#f3dcdc]">
-                        <Icon name="trash" size={22} />
+                        <Icon name={options.icon || "trash"} size={22} />
                     </div>
 
                     <h2 className="mb-1.5 text-lg font-semibold text-[#111633]">{options.title}</h2>
