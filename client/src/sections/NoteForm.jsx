@@ -7,9 +7,38 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
     const uid = useId();
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const [newImage, setNewImage] = useState(null);
+    const [preview, setPreview] = useState("");
     const [removeImage, setRemoveImage] = useState(false);
 
-    const currentImage = note?.image && !removeImage ? note.image : "";
+    // Show the new image if chosen, otherwise the note's current image
+    const shownImage = preview || (note?.image && !removeImage ? note.image : "");
+
+    const pickImage = file => {
+        if (!file) return;
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return setError("Only JPG, PNG or WebP images are allowed");
+        if (file.size > 10 * 1024 * 1024) return setError("Image must be under 10MB");
+
+        setError("");
+        setNewImage(file);
+        setPreview(URL.createObjectURL(file));
+    };
+
+    const clearImage = () => {
+        if (newImage) {
+            setNewImage(null);
+            setPreview("");
+        } else {
+            setRemoveImage(true);
+        }
+    };
+
+    const resetImage = () => {
+        setNewImage(null);
+        setPreview("");
+        setRemoveImage(false);
+    };
 
     const handleSubmit = async event => {
         event.preventDefault();
@@ -17,11 +46,8 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
         const form = event.currentTarget;
         const data = new FormData(form);
-        const image = data.get("image");
 
-        if (!image?.size) data.delete("image");
-        else if (image.size > 10 * 1024 * 1024) return setError("Image must be under 10MB");
-
+        if (newImage) data.set("image", newImage);
         if (note && removeImage) data.append("removeImage", "true");
 
         setError("");
@@ -44,7 +70,7 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
     }
 
     return (
-        <form className="flex flex-col gap-4 sm:gap-5" onSubmit={handleSubmit}>
+        <form className="flex flex-col gap-4 sm:gap-5" onSubmit={handleSubmit} onReset={resetImage}>
             <div className="flex gap-3.75">
                 <div className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#4a0303,#7e0707)] text-white">
                     <Icon name={note ? "edit" : "plus"} size={note ? 20 : 24} />
@@ -88,24 +114,35 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
                     <em className="font-normal not-italic text-[#8491a9]">(optional)</em>
                 </span>
 
-                {currentImage && (
-                    <div className="flex items-center gap-3 rounded-[10px] border border-[#e6eef5] bg-[#fbfdff] p-2">
-                        <img src={currentImage} alt="" className="size-14 shrink-0 rounded-lg object-cover" draggable="false" />
-                        <span className="min-w-0 flex-1 text-[13px] text-[#586482]">Current image. Pick a new one below to replace it.</span>
-                        <button type="button" onClick={() => setRemoveImage(true)} className="shrink-0 rounded-lg border border-[#f0d4d4] bg-[#fbf1f1] px-3 py-1.5 text-xs font-semibold text-[#7e0707] transition hover:bg-[#f7e3e3]">
-                            Remove
+                <input
+                    type="file"
+                    id={`${uid}-image`}
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={e => { pickImage(e.target.files[0]); e.target.value = ""; }}
+                    className="peer sr-only"
+                />
+
+                {shownImage ? (
+                    <div className="relative h-28 overflow-hidden rounded-[10px] border border-[#e6eef5] bg-[#fbfdff] sm:h-36">
+                        <img src={shownImage} alt="Image preview" className="size-full object-cover" draggable="false" />
+
+                        <button type="button" onClick={clearImage} aria-label="Remove image" className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-[#7e0707] shadow-md transition hover:bg-white active:scale-95">
+                            <Icon name="x" size={16} />
                         </button>
                     </div>
+                ) : (
+                    <label
+                        htmlFor={`${uid}-image`}
+                        onDragOver={e => e.preventDefault()}
+                        onDrop={e => { e.preventDefault(); pickImage(e.dataTransfer.files[0]); }}
+                        className="peer-focus-visible:ring-4 peer-focus-visible:ring-[#7e0707]/10 flex h-28 w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border border-dashed border-[#c7d7e4] bg-[#fbfdff] text-center text-[13px] leading-normal text-[#586482] transition hover:border-[#7e0707]/50 hover:bg-[#fdf7f7] max-sm:px-3 sm:h-36"
+                    >
+                        <Icon name="image" size={30} />
+                        <span className="max-sm:hidden">Drag & drop an image here<br />or click to browse</span>
+                        <span className="sm:hidden">Tap to choose an image</span>
+                        <small className="text-[11px] text-[#8491a9]">JPG, PNG, WebP (Max 10MB)</small>
+                    </label>
                 )}
-
-                <input type="file" name="image" id={`${uid}-image`} accept="image/png,image/jpeg,image/webp" className="peer sr-only" />
-
-                <label htmlFor={`${uid}-image`} className="peer-focus-visible:ring-4 peer-focus-visible:ring-[#7e0707]/10 flex h-28 w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border border-dashed border-[#c7d7e4] bg-[#fbfdff] text-center text-[13px] leading-normal text-[#586482] transition hover:border-[#7e0707]/50 hover:bg-[#fdf7f7] max-sm:px-3 sm:h-36">
-                    <Icon name="image" size={30} />
-                    <span className="max-sm:hidden">Drag & drop an image here<br />or click to browse</span>
-                    <span className="sm:hidden">Tap to choose an image</span>
-                    <small className="text-[11px] text-[#8491a9]">JPG, PNG, WebP (Max 10MB)</small>
-                </label>
             </div>
 
             {error && <p role="alert" className="-mb-2 text-sm text-red-700">{error}</p>}

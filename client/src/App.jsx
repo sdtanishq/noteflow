@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { Routes, Route, useParams, useLocation, useNavigate } from "react-router-dom"
 import api from "./api"
-import useMediaQuery from "./hooks/userMediaQuery"
 import { useConfirm } from "./components/ConfirmProvider"
 import Authentication from "./auth/Authentication"
 import Header from "./sections/Header"
@@ -44,7 +43,7 @@ const App = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const confirm = useConfirm();
-  const isDesktop = useMediaQuery("(min-width: 640px)");
+  const [editIn, setEditIn] = useState("dialog");
   const isHome = pathname === "/";
 
   const [tab, setTab] = useState("All Notes");
@@ -60,7 +59,7 @@ const App = () => {
 
     api.get("/api/auth/check-auth")
       .then(res => setUser(res.data.user))
-      .catch(() => {});
+      .catch(() => { });
 
     api.get("/api/notes")
       .then(res => setNotes(res.data.notes.map(formatNote)))
@@ -82,14 +81,18 @@ const App = () => {
   };
 
   const startEdit = note => {
+    const useSidebar = isHome && window.innerWidth >= 640;
+
     setEditing(note);
-    if (isHome && window.innerWidth <= 850) window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+    setEditIn(useSidebar ? "sidebar" : "dialog");
+
+    if (useSidebar && window.innerWidth <= 850) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   const closeForm = () => {
     setCreateOpen(false);
     setEditing(null);
-  };
+  }
 
   const deleteNote = async id => {
     const ok = await confirm({
@@ -129,7 +132,7 @@ const App = () => {
   };
 
   // The dialog opens for: create on mobile, edit on mobile, edit on the detail page
-  const dialogOpen = createOpen || (editing !== null && (!isDesktop || !isHome));
+  const dialogOpen = createOpen || (editing !== null && editIn === "dialog");
 
   if (pathname === "/login") return <Authentication />;
 
@@ -141,7 +144,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={
           <div className="mx-auto grid max-w-400 grid-cols-[345px_minmax(0,1fr)] gap-3.5 p-4.5 max-[850px]:grid-cols-1 max-[850px]:p-2.5 max-[540px]:p-2">
-            <Sidebar note={isDesktop ? editing : null} onCreated={addNote} onUpdated={updateNote} onCancel={() => setEditing(null)} />
+            <Sidebar note={editIn === "sidebar" ? editing : null} onCreated={addNote} onUpdated={updateNote} onCancel={() => setEditing(null)} />
 
             <section className="min-w-0">
               <div className="sticky top-14 z-4 -mt-2 mb-0 flex flex-wrap gap-3.25 pt-2 pb-2 before:absolute before:inset-0 before:-z-10 before:bg-linear-to-b before:from-white before:from-85% before:to-transparent min-[541px]:-mt-2.5 min-[541px]:pt-2.5 min-[541px]:pb-2.5 sm:top-17.5 min-[851px]:-mt-4.5 min-[851px]:pt-4.5 min-[851px]:pb-4.5 xl:flex-nowrap">
