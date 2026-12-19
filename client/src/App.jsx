@@ -24,7 +24,7 @@ const formatNote = note => {
   }
 }
 
-const DetailPage = ({ notes, loading, onDelete, onEdit, onShare, onPin }) => {
+const DetailPage = ({ notes, loading, onDelete, onEdit, onShare, onPin, onPdf }) => {
   const { id } = useParams();
   const note = notes.find(n => n._id === id);
 
@@ -36,7 +36,7 @@ const DetailPage = ({ notes, loading, onDelete, onEdit, onShare, onPin }) => {
     );
   }
 
-  return <NoteDetail note={note} onDelete={() => onDelete(note._id)} onEdit={() => onEdit(note)} onShare={() => onShare(note)} onPin={() => onPin(note)} />
+  return <NoteDetail note={note} onDelete={() => onDelete(note._id)} onEdit={() => onEdit(note)} onShare={() => onShare(note)} onPin={() => onPin(note)} onPdf={() => onPdf(note)} />
 }
 
 const App = () => {
@@ -135,6 +135,22 @@ const App = () => {
     }
   }
 
+  const downloadPdf = async note => {
+    try {
+      const res = await api.get(`/api/notes/${note._id}/pdf`, { responseType: "blob" });
+      const fileName = note.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "note";
+
+      const url = URL.createObjectURL(res.data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${fileName}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      handleError(err, "Could not download PDF");
+    }
+  }
+
   const logout = async () => {
     const ok = await confirm({ title: "Log out?", message: "You'll need to log in again to see your notes.", confirmText: "Log out", icon: "logout" });
     if (!ok) return;
@@ -173,7 +189,7 @@ const App = () => {
           </div>
         } />
 
-        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} onEdit={setEditing} onShare={shareNote} onPin={togglePin} />} />
+        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} onEdit={setEditing} onShare={shareNote} onPin={togglePin} onPdf={downloadPdf} />} />
       </Routes>
     </main>
   )

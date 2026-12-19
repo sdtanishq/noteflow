@@ -1,7 +1,11 @@
 import { Link } from "react-router-dom"
 import Icon from "./Icon"
 
-const NoteDetail = ({ note, onDelete, onEdit, onShare, onPin }) => {
+const button = "flex h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border text-sm font-medium whitespace-nowrap transition duration-200 hover:-translate-y-px sm:flex-none sm:px-4";
+const softButton = `${button} border-[#f0d4d4] bg-[#fbf1f1] text-[#7e0707] hover:border-[#e8bcbc] hover:bg-[#f7e3e3]`;
+const dangerButton = `${button} border-[#7e0707] bg-[#7e0707] text-white hover:border-[#5a0505] hover:bg-[#5a0505]`;
+
+const NoteDetail = ({ note, onDelete, onEdit, onShare, onPin, onPdf }) => {
 
     if (!note) return null;
 
@@ -16,40 +20,40 @@ const NoteDetail = ({ note, onDelete, onEdit, onShare, onPin }) => {
 
             <div className="rounded-2xl border border-[#f3dcdc] bg-[#fdf8f8] p-3.5 shadow-[0_14px_40px_rgba(126,7,7,0.07)] sm:rounded-[22px] sm:p-7">
 
-                <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:mb-6.5 sm:flex-row sm:gap-6">
-                    {/* Heading */}
-                    <div className="min-w-0">
-                        <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#f3dcdc] bg-[#fbf1f1] px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[#7e0707] sm:mb-4">
-                            <Icon name={isImage ? "image" : "text"} size={14} />
-                            {note.type} Note
-                        </div>
-
-                        <h1 className="m-0 wrap-break-word text-[28px] leading-[1.15] font-semibold tracking-[-1px] text-[#111633] min-[400px]:text-[32px] sm:text-[clamp(34px,4vw,48px)] sm:leading-[1.1] sm:tracking-[-1.6px]">
-                            {note.title}
-                        </h1>
+                {/* Badge and buttons */}
+                <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#f3dcdc] bg-[#fbf1f1] px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[#7e0707]">
+                        <Icon name={isImage ? "image" : "text"} size={14} />
+                        {note.type} Note
                     </div>
 
                     <div className="flex w-full items-center gap-2 sm:w-auto">
-                        {/* Pin Button */}
-                        <button type="button" onClick={onPin} aria-label={note.isPinned ? "Unpin note" : "Pin note"} className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#f0d4d4] bg-[#fbf1f1] px-2 text-[13px] font-medium whitespace-nowrap text-[#7e0707] transition duration-200 hover:-translate-y-px hover:border-[#e8bcbc] hover:bg-[#f7e3e3] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
-                            <Icon name="pin" size={22} /><span className="max-sm:hidden">{note.isPinned ? "Unpin" : "Pin"}</span>
-                        </button>
-                        {/* Edit Button */}
-                        <button type="button" onClick={onEdit} className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#f0d4d4] bg-[#fbf1f1] px-2 text-[13px] font-medium whitespace-nowrap text-[#7e0707] transition duration-200 hover:-translate-y-px hover:border-[#e8bcbc] hover:bg-[#f7e3e3] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
-                            <Icon name="edit" size={22} />Edit
+                        <button type="button" onClick={onPin} aria-label={note.isPinned ? "Unpin note" : "Pin note"} className={softButton}>
+                            <Icon name="pin" size={20} /><span className="max-sm:hidden">{note.isPinned ? "Unpin" : "Pin"}</span>
                         </button>
 
-                        {/* Share Button */}
-                        <button type="button" onClick={onShare} className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#f0d4d4] bg-[#fbf1f1] px-2 text-[13px] font-medium whitespace-nowrap text-[#7e0707] transition duration-200 hover:-translate-y-px hover:border-[#e8bcbc] hover:bg-[#f7e3e3] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
-                            <Icon name="share" size={22} />Share
+                        <button type="button" onClick={onPdf} aria-label="Download PDF" className={softButton}>
+                            <Icon name="download" size={20} /><span className="max-sm:hidden">PDF</span>
                         </button>
 
-                        {/* Delete Button */}
-                        <button type="button" onClick={onDelete} className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#7e0707] bg-[#7e0707] px-2 text-[13px] font-medium whitespace-nowrap text-white transition duration-200 hover:-translate-y-px hover:border-[#5a0505] hover:bg-[#5a0505] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
-                            <Icon name="trash" size={22} />Delete
+                        <button type="button" onClick={onEdit} aria-label="Edit note" className={softButton}>
+                            <Icon name="edit" size={20} /><span className="max-sm:hidden">Edit</span>
+                        </button>
+
+                        <button type="button" onClick={onShare} aria-label="Share note" className={softButton}>
+                            <Icon name="share" size={20} /><span className="max-sm:hidden">Share</span>
+                        </button>
+
+                        <button type="button" onClick={onDelete} aria-label="Delete note" className={dangerButton}>
+                            <Icon name="trash" size={20} /><span className="max-sm:hidden">Delete</span>
                         </button>
                     </div>
                 </div>
+
+                {/* Title */}
+                <h1 className="m-0 mb-4 wrap-break-word text-[28px] leading-[1.15] font-semibold tracking-[-1px] text-[#111633] min-[400px]:text-[32px] sm:mb-6 sm:text-[clamp(34px,4vw,48px)] sm:leading-[1.1] sm:tracking-[-1.6px]">
+                    {note.title}
+                </h1>
 
                 {/* Image */}
                 {note.image && (
