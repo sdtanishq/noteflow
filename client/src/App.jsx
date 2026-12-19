@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react"
 import { Routes, Route, useParams, useLocation, useNavigate } from "react-router-dom"
-import { useConfirm } from "./components/ConfirmProvider"
 import api from "./api"
+import useMediaQuery from "./hooks/userMediaQuery"
+import { useConfirm } from "./components/ConfirmProvider"
+import Authentication from "./auth/Authentication"
 import Header from "./sections/Header"
 import Sidebar from "./sections/Sidebar"
 import StatsCard from "./sections/StatsCard"
 import Search from "./sections/Search"
 import NotesGrid from "./sections/NotesGrid"
 import NoteDetail from "./components/NoteDetail"
-import Authentication from "./auth/Authentication"
 import NoteDialog from "./components/NoteDialog"
 
 const formatNote = note => {
@@ -23,7 +24,7 @@ const formatNote = note => {
   }
 }
 
-const DetailPage = ({ notes, loading, onDelete }) => {
+const DetailPage = ({ notes, loading, onDelete, onEdit }) => {
   const { id } = useParams();
   const note = notes.find(n => n._id === id);
 
@@ -35,22 +36,60 @@ const DetailPage = ({ notes, loading, onDelete }) => {
     );
   }
 
-  return <NoteDetail note={note} onDelete={() => onDelete(note._id)} />
+  return <NoteDetail note={note} onDelete={() => onDelete(note._id)} onEdit={() => onEdit(note)} />
 }
 
 const App = () => {
 
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const confirm = useConfirm();
+  const isDesktop = useMediaQuery("(min-width: 640px)");
+  const isHome = pathname === "/";
+
   const [tab, setTab] = useState("All Notes");
   const [notes, setNotes] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
-  const confirm = useConfirm();
   const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+
+  useEffect(() => {
+    if (pathname === "/login") return;
+
+    api.get("/api/auth/check-auth")
+      .then(res => setUser(res.data.user))
+      .catch(() => {});
+
+    api.get("/api/notes")
+      .then(res => setNotes(res.data.notes.map(formatNote)))
+      .catch(err => {
+        if (err.response?.status === 401) navigate("/login", { replace: true });
+        else console.error(err.response?.data?.message || err.message);
+      })
+      .finally(() => setLoading(false));
+  }, [pathname]);
+
+  // Clear any edit when the page changes
+  useEffect(() => { setEditing(null); }, [pathname]);
 
   const addNote = note => setNotes(prev => [formatNote(note), ...prev]);
+
+  const updateNote = note => {
+    setNotes(prev => prev.map(n => n._id === note._id ? formatNote(note) : n));
+    setEditing(null);
+  };
+
+  const startEdit = note => {
+    setEditing(note);
+    if (isHome && window.innerWidth <= 850) window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const closeForm = () => {
+    setCreateOpen(false);
+    setEditing(null);
+  };
 
   const deleteNote = async id => {
     const ok = await confirm({
@@ -64,12 +103,11 @@ const App = () => {
       await api.delete(`/api/notes/${id}`);
       if (pathname !== "/") navigate("/");
       setNotes(prev => prev.filter(n => n._id !== id));
-
     } catch (err) {
       if (err.response?.status === 401) navigate("/login", { replace: true });
       else alert(err.response?.data?.message || "Could not delete note");
     }
-  }
+  };
 
   const logout = async () => {
     const ok = await confirm({
@@ -85,39 +123,25 @@ const App = () => {
       setNotes([]);
       setUser(null);
       navigate("/login", { replace: true });
-
     } catch (err) {
       alert(err.response?.data?.message || "Could not log out");
     }
   };
 
-  useEffect(() => {
-    if (pathname === "/login") return;
-
-    api.get("/api/auth/check-auth")
-      .then(res => setUser(res.data.user))
-      .catch(() => { });
-
-    api.get("/api/notes")
-      .then(res => setNotes(res.data.notes.map(formatNote)))
-      .catch(err => {
-        if (err.response?.status === 401) navigate("/login", { replace: true });
-        else console.error(err.response?.data?.message || err.message);
-      })
-      .finally(() => setLoading(false));
-  }, [pathname]);
+  // The dialog opens for: create on mobile, edit on mobile, edit on the detail page
+  const dialogOpen = createOpen || (editing !== null && (!isDesktop || !isHome));
 
   if (pathname === "/login") return <Authentication />;
 
   return (
     <main className="min-h-screen pb-20 sm:pb-0 select-none">
       <Header tab={tab} setTab={setTab} user={user} onLogout={logout} onCreate={() => setCreateOpen(true)} />
-      <NoteDialog open={createOpen} onClose={() => setCreateOpen(false)} onCreated={addNote} />
+      <NoteDialog open={dialogOpen} note={editing} onClose={closeForm} onCreated={addNote} onUpdated={updateNote} />
 
       <Routes>
         <Route path="/" element={
           <div className="mx-auto grid max-w-400 grid-cols-[345px_minmax(0,1fr)] gap-3.5 p-4.5 max-[850px]:grid-cols-1 max-[850px]:p-2.5 max-[540px]:p-2">
-            <Sidebar onCreated={addNote} />
+            <Sidebar note={isDesktop ? editing : null} onCreated={addNote} onUpdated={updateNote} onCancel={() => setEditing(null)} />
 
             <section className="min-w-0">
               <div className="sticky top-14 z-4 -mt-2 mb-0 flex flex-wrap gap-3.25 pt-2 pb-2 before:absolute before:inset-0 before:-z-10 before:bg-linear-to-b before:from-white before:from-85% before:to-transparent min-[541px]:-mt-2.5 min-[541px]:pt-2.5 min-[541px]:pb-2.5 sm:top-17.5 min-[851px]:-mt-4.5 min-[851px]:pt-4.5 min-[851px]:pb-4.5 xl:flex-nowrap">
@@ -125,12 +149,12 @@ const App = () => {
                 <Search search={search} setSearch={setSearch} />
               </div>
 
-              <NotesGrid tab={tab} search={search} notes={notes} onDelete={deleteNote} />
+              <NotesGrid tab={tab} search={search} notes={notes} onDelete={deleteNote} onEdit={startEdit} />
             </section>
           </div>
         } />
 
-        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} />} />
+        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} onEdit={startEdit} />} />
       </Routes>
     </main>
   )

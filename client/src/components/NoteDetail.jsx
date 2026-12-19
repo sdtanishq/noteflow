@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import Icon from "./Icon"
 
-const NoteDetail = ({ note, onDelete }) => {
+const NoteDetail = ({ note, onDelete, onEdit }) => {
 
     if (!note) return null;
 
@@ -31,7 +31,7 @@ const NoteDetail = ({ note, onDelete }) => {
 
                     <div className="flex w-full items-center gap-2 sm:w-auto">
                         {/* Edit Button */}
-                        <button type="button" className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#f0d4d4] bg-[#fbf1f1] px-2 text-[13px] font-medium whitespace-nowrap text-[#7e0707] transition duration-200 hover:-translate-y-px hover:border-[#e8bcbc] hover:bg-[#f7e3e3] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
+                        <button type="button" onClick={onEdit} className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#f0d4d4] bg-[#fbf1f1] px-2 text-[13px] font-medium whitespace-nowrap text-[#7e0707] transition duration-200 hover:-translate-y-px hover:border-[#e8bcbc] hover:bg-[#f7e3e3] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
                             <Icon name="edit" size={22} />Edit
                         </button>
 

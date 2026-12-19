@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 import NotePreview from "./NotePreview";
 
-const NotesGrid = ({ tab, search, notes, onDelete }) => {
+const NotesGrid = ({ tab, search, notes, onDelete, onEdit }) => {
 
     const filtered = useMemo(() => (
         notes.filter(note => {
@@ -16,7 +16,7 @@ const NotesGrid = ({ tab, search, notes, onDelete }) => {
     return (
         <div className="overflow-y-auto h-full grid grid-flow-row-dense grid-cols-1 content-start items-stretch gap-2.75 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 pt-1 -mt-1">
             {filtered.map(note => (
-                <NotePreview key={note._id} note={note} onDelete={onDelete} />
+                <NotePreview key={note._id} note={note} onDelete={onDelete} onEdit={onEdit} />
             ))}
 
             {!filtered.length && (
