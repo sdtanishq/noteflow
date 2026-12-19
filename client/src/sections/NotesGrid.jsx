@@ -1,10 +1,13 @@
 import { useMemo } from "react"
 import NotePreview from "./NotePreview";
 
+// Pinned notes first, oldest pin on top. The rest keep their order.
+const byPin = (a, b) => (b.isPinned - a.isPinned) || (a.isPinned ? new Date(a.pinnedAt) - new Date(b.pinnedAt) : 0);
+
 const NotesGrid = ({ tab, search, notes, onDelete, onEdit, onShare }) => {
 
     const filtered = useMemo(() => (
-        notes.filter(note => {
+        [...notes].sort(byPin).filter(note => {
             const matchesTab = tab === "All Notes" || note.type === tab.replace(" Notes", "");
 
             const matchesSearch = `${note.title} ${note.description}`.toLowerCase().includes(search.toLowerCase());

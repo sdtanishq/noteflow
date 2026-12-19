@@ -45,6 +45,11 @@ const NotePreview = ({ note, onDelete, onEdit, onShare }) => {
                 {note.date}
                 <span className="size-1.5 rounded-full bg-[#7e0707]/40" />
                 {note.time}
+                {note.isPinned && (
+                    <span className="ml-auto text-[#7e0707]" title="Pinned">
+                        <Icon name="pin" size={14} />
+                    </span>
+                )}
             </div>
 
         </article>

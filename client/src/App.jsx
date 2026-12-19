@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { Routes, Route, useParams, useLocation, useNavigate } from "react-router-dom"
-import SharedNote from "./components/SharedNote"
 import api from "./api"
 import { useConfirm } from "./components/ConfirmProvider"
 import Authentication from "./auth/Authentication"
@@ -11,6 +10,7 @@ import Search from "./sections/Search"
 import NotesGrid from "./sections/NotesGrid"
 import NoteDetail from "./components/NoteDetail"
 import NoteDialog from "./components/NoteDialog"
+import SharedNote from "./components/SharedNote"
 
 const formatNote = note => {
   const created = new Date(note.createdAt);
@@ -24,8 +24,9 @@ const formatNote = note => {
   }
 }
 
-const DetailPage = ({ notes, loading, onDelete, onEdit, onShare }) => {
-  const note = notes.find(n => n._id === useParams().id);
+const DetailPage = ({ notes, loading, onDelete, onEdit, onShare, onPin }) => {
+  const { id } = useParams();
+  const note = notes.find(n => n._id === id);
 
   if (loading || !note) {
     return (
@@ -35,7 +36,7 @@ const DetailPage = ({ notes, loading, onDelete, onEdit, onShare }) => {
     );
   }
 
-  return <NoteDetail note={note} onDelete={() => onDelete(note._id)} onEdit={() => onEdit(note)} onShare={() => onShare(note)} />
+  return <NoteDetail note={note} onDelete={() => onDelete(note._id)} onEdit={() => onEdit(note)} onShare={() => onShare(note)} onPin={() => onPin(note)} />
 }
 
 const App = () => {
@@ -122,6 +123,18 @@ const App = () => {
     }
   }
 
+  const togglePin = async note => {
+    try {
+      const res = note.isPinned
+        ? await api.delete(`/api/notes/${note._id}/pin`)
+        : await api.post(`/api/notes/${note._id}/pin`);
+
+      setNotes(prev => prev.map(n => n._id === note._id ? { ...n, isPinned: res.data.isPinned, pinnedAt: res.data.pinnedAt } : n));
+    } catch (err) {
+      handleError(err, "Could not update pin");
+    }
+  }
+
   const logout = async () => {
     const ok = await confirm({ title: "Log out?", message: "You'll need to log in again to see your notes.", confirmText: "Log out", icon: "logout" });
     if (!ok) return;
@@ -136,6 +149,7 @@ const App = () => {
     }
   }
 
+  if (pathname === "/login") return <Authentication />;
   if (pathname.startsWith("/shared/")) return <Routes><Route path="/shared/:token" element={<SharedNote />} /></Routes>;
 
   return (
@@ -159,7 +173,7 @@ const App = () => {
           </div>
         } />
 
-        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} onEdit={setEditing} onShare={shareNote} />} />
+        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} onEdit={setEditing} onShare={shareNote} onPin={togglePin} />} />
       </Routes>
     </main>
   )
