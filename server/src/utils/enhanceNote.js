@@ -33,7 +33,8 @@ const enhanceNote = async (title, description) => {
         }
     });
 
-    const parsed = outputSchema.parse(JSON.parse(response.text));
+    const text = response.text.replace(/```json|```/g, '').trim();
+    const parsed = outputSchema.parse(JSON.parse(text));
 
     return {
         title: title ? parsed.title.trim().slice(0, 100) : '',

@@ -1,19 +1,23 @@
-import { useId, useState } from "react"
+import { useId, useRef, useState } from "react"
 import api from "../api"
 import Icon from "../components/Icon"
 
 const label = "text-[13px] font-semibold text-slate-800";
 const field = "w-full rounded-[10px] border border-[#d8e3ed] bg-white px-3 text-base text-[#1c2544] outline-none transition placeholder:text-[#9aa6bb] hover:border-[#c3d2e0] focus:border-[#7e0707] focus:ring-4 focus:ring-[#7e0707]/10 sm:text-sm";
 const imageBox = "h-28 sm:h-36";
+const aiButton = "flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
 
 const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
     const uid = useId();
+    const formRef = useRef(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
     const [newImage, setNewImage] = useState(null);
     const [preview, setPreview] = useState("");
     const [removeImage, setRemoveImage] = useState(false);
+    const [enhancing, setEnhancing] = useState(false);
+    const [original, setOriginal] = useState(null); // the text you typed, kept so Undo can bring it back
 
     // Show the new image if chosen, otherwise the note's current image
     const shownImage = preview || (note?.image && !removeImage ? note.image : "");
@@ -37,9 +41,41 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
     const clearImage = () => newImage ? dropNewImage() : setRemoveImage(true);
 
     // Cancel button: back to how the form started
-    const resetImage = () => {
+    const resetForm = () => {
         dropNewImage();
         setRemoveImage(false);
+        setOriginal(null);
+    };
+
+    // Enhance with AI button, and Enhance again
+    const enhance = async () => {
+        const { title, description } = formRef.current.elements;
+
+        // Enhance again uses the text you originally typed, so the AI doesn't drift from your meaning
+        const source = original || { title: title.value.trim(), description: description.value.trim() };
+        if (!source.title || !source.description) return setError("Write a title and description first");
+
+        setError("");
+        setEnhancing(true);
+
+        try {
+            const res = await api.post("/api/notes/enhance", source);
+            title.value = res.data.enhanced.title;
+            description.value = res.data.enhanced.description;
+            setOriginal(source);
+        } catch (err) {
+            setError(err.response?.data?.message || "AI enhancement failed, please try again");
+        } finally {
+            setEnhancing(false);
+        }
+    };
+
+    // Undo button: put back the text you typed
+    const undoEnhance = () => {
+        const { title, description } = formRef.current.elements;
+        title.value = original.title;
+        description.value = original.description;
+        setOriginal(null);
     };
 
     const handleSubmit = async event => {
@@ -70,7 +106,8 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
     }
 
     return (
-        <form className="flex flex-col gap-4 sm:gap-5" onSubmit={handleSubmit} onReset={resetImage}>
+        // Typing by hand after enhancing switches back to the single button, so Undo can't erase your edits
+        <form ref={formRef} className="flex flex-col gap-4 sm:gap-5" onSubmit={handleSubmit} onReset={resetForm} onInput={() => original && setOriginal(null)}>
             <div className="flex gap-3.75">
                 <div className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#4a0303,#7e0707)] text-white">
                     <Icon name={note ? "edit" : "plus"} size={note ? 20 : 24} />
@@ -93,9 +130,21 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
                 <label className={label} htmlFor={`${uid}-description`}>Description</label>
                 <textarea name="description" id={`${uid}-description`} defaultValue={note?.description} maxLength={3000} placeholder="e.g. don't press that sparkle... unless you want magic." className={`${field} block h-24 resize-none pb-8 pt-2.5 sm:h-32`} />
 
-                <button type="button" className="mt-1 flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#f0d4d4] bg-[#fbf1f1] text-sm font-semibold text-[#7e0707] transition hover:bg-[#f7e3e3] active:scale-[0.98]">
-                    <Icon name="spark" /> Enhance with AI
-                </button>
+                {original ? (
+                    <div className="mt-1 grid grid-cols-2 gap-3">
+                        <button type="button" onClick={undoEnhance} disabled={enhancing} className={`${aiButton} border-[#d8e3ed] bg-white text-[#465575] hover:bg-[#f8fafc]`}>
+                            <Icon name="back" size={18} /> Undo
+                        </button>
+
+                        <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} border-[#f0d4d4] bg-[#fbf1f1] text-[#7e0707] hover:bg-[#f7e3e3]`}>
+                            <Icon name="spark" /> {enhancing ? "Enhancing..." : "Enhance again"}
+                        </button>
+                    </div>
+                ) : (
+                    <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} mt-1 border-[#f0d4d4] bg-[#fbf1f1] text-[#7e0707] hover:bg-[#f7e3e3]`}>
+                        <Icon name="spark" /> {enhancing ? "Enhancing..." : "Enhance with AI"}
+                    </button>
+                )}
             </div>
 
             <div className="flex flex-col gap-1.5">
