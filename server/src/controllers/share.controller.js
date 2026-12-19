@@ -12,7 +12,8 @@ const getSharedNote = async (req, res) => {
 
         const note = await noteModel
             .findOne({ shareToken })
-            .select('title description imageUrl -_id')
+            .select('title description imageUrl user -_id')
+            .populate('user', 'name -_id')
             .lean();
 
         if (!note) {
@@ -23,7 +24,14 @@ const getSharedNote = async (req, res) => {
 
         res.set('Cache-Control', 'no-store');
 
-        res.status(200).json({ note });
+        res.status(200).json({
+            note: {
+                title: note.title,
+                description: note.description,
+                imageUrl: note.imageUrl,
+                ownerName: note.user?.name || 'Someone'
+            }
+        });
 
     } catch (err) {
         console.error(err);
