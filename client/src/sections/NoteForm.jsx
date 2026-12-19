@@ -2,6 +2,10 @@ import { useId, useState } from "react"
 import api from "../api"
 import Icon from "../components/Icon"
 
+const label = "text-[13px] font-semibold text-slate-800";
+const field = "w-full rounded-[10px] border border-[#d8e3ed] bg-white px-3 text-base text-[#1c2544] outline-none transition placeholder:text-[#9aa6bb] hover:border-[#c3d2e0] focus:border-[#7e0707] focus:ring-4 focus:ring-[#7e0707]/10 sm:text-sm";
+const imageBox = "h-28 sm:h-36";
+
 const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
     const uid = useId();
@@ -16,7 +20,6 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
     const pickImage = file => {
         if (!file) return;
-
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return setError("Only JPG, PNG or WebP images are allowed");
         if (file.size > 10 * 1024 * 1024) return setError("Image must be under 10MB");
 
@@ -25,18 +28,17 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
         setPreview(URL.createObjectURL(file));
     };
 
-    const clearImage = () => {
-        if (newImage) {
-            setNewImage(null);
-            setPreview("");
-        } else {
-            setRemoveImage(true);
-        }
-    };
-
-    const resetImage = () => {
+    const dropNewImage = () => {
         setNewImage(null);
         setPreview("");
+    };
+
+    // X button: undo a new image first, otherwise remove the note's current image
+    const clearImage = () => newImage ? dropNewImage() : setRemoveImage(true);
+
+    // Cancel button: back to how the form started
+    const resetImage = () => {
+        dropNewImage();
         setRemoveImage(false);
     };
 
@@ -46,7 +48,6 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
         const form = event.currentTarget;
         const data = new FormData(form);
-
         if (newImage) data.set("image", newImage);
         if (note && removeImage) data.append("removeImage", "true");
 
@@ -54,11 +55,10 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
         setSaving(true);
 
         try {
-            if (note) {
-                const res = await api.put(`/api/notes/${note._id}`, data);
-                onUpdated(res.data.note);
-            } else {
-                const res = await api.post("/api/notes", data);
+            const res = note ? await api.put(`/api/notes/${note._id}`, data) : await api.post("/api/notes", data);
+
+            if (note) onUpdated(res.data.note);
+            else {
                 onCreated(res.data.note);
                 form.reset();
             }
@@ -77,9 +77,7 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
                 </div>
 
                 <div>
-                    <h2 className="my-1 text-[19px]">
-                        {note ? "Edit Note" : "Create Note"}
-                    </h2>
+                    <h2 className="my-1 text-[19px]">{note ? "Edit Note" : "Create Note"}</h2>
                     <p className="m-0 text-[13px] leading-[1.4] text-[#687796]">
                         {note ? <>Change anything you like,<br />then save your note.</> : <>Let your ideas flow.<br />We'll help them take shape.</>}
                     </p>
@@ -87,21 +85,13 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
             </div>
 
             <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-slate-800" htmlFor={`${uid}-title`}>
-                    Title
-                </label>
-                <input type="text" name="title" id={`${uid}-title`} defaultValue={note?.title} maxLength={100} placeholder="e.g. a title even ai can't beat" className="h-11 w-full rounded-[10px] border border-[#d8e3ed] bg-white px-3 text-base text-[#1c2544] outline-none transition placeholder:text-[#9aa6bb] hover:border-[#c3d2e0] focus:border-[#7e0707] focus:ring-4 focus:ring-[#7e0707]/10 sm:text-sm" required />
+                <label className={label} htmlFor={`${uid}-title`}>Title</label>
+                <input type="text" name="title" id={`${uid}-title`} defaultValue={note?.title} maxLength={100} placeholder="e.g. a title even ai can't beat" className={`${field} h-11`} required />
             </div>
 
             <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-slate-800" htmlFor={`${uid}-description`}>
-                    Description
-                </label>
-                <div className="relative">
-                    <textarea name="description" id={`${uid}-description`} defaultValue={note?.description} maxLength={3000} placeholder="e.g. don't press that sparkle... unless you want magic." className="block h-24 w-full resize-none pb-8 pt-2.5 rounded-[10px] border border-[#d8e3ed] bg-white px-3 text-base text-[#1c2544] outline-none transition placeholder:text-[#9aa6bb] hover:border-[#c3d2e0] focus:border-[#7e0707] focus:ring-4 focus:ring-[#7e0707]/10 sm:h-32 sm:text-sm" />
-
-                    <span className="pointer-events-none absolute bottom-2 right-3 text-[11px] leading-none text-[#8793a8]"></span>
-                </div>
+                <label className={label} htmlFor={`${uid}-description`}>Description</label>
+                <textarea name="description" id={`${uid}-description`} defaultValue={note?.description} maxLength={3000} placeholder="e.g. don't press that sparkle... unless you want magic." className={`${field} block h-24 resize-none pb-8 pt-2.5 sm:h-32`} />
 
                 <button type="button" className="mt-1 flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#f0d4d4] bg-[#fbf1f1] text-sm font-semibold text-[#7e0707] transition hover:bg-[#f7e3e3] active:scale-[0.98]">
                     <Icon name="spark" /> Enhance with AI
@@ -109,21 +99,15 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
             </div>
 
             <div className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-semibold text-slate-800">
+                <span className={label}>
                     {note ? "Image" : "Add Image"}{" "}
                     <em className="font-normal not-italic text-[#8491a9]">(optional)</em>
                 </span>
 
-                <input
-                    type="file"
-                    id={`${uid}-image`}
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={e => { pickImage(e.target.files[0]); e.target.value = ""; }}
-                    className="peer sr-only"
-                />
+                <input type="file" id={`${uid}-image`} accept="image/png,image/jpeg,image/webp" onChange={e => { pickImage(e.target.files[0]); e.target.value = ""; }} className="peer sr-only" />
 
                 {shownImage ? (
-                    <div className="relative h-28 overflow-hidden rounded-[10px] border border-[#e6eef5] bg-[#fbfdff] sm:h-36">
+                    <div className={`${imageBox} relative overflow-hidden rounded-[10px] border border-[#e6eef5] bg-[#fbfdff]`}>
                         <img src={shownImage} alt="Image preview" className="size-full object-cover" draggable="false" />
 
                         <button type="button" onClick={clearImage} aria-label="Remove image" className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-[#7e0707] shadow-md transition hover:bg-white active:scale-95">
@@ -135,7 +119,7 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
                         htmlFor={`${uid}-image`}
                         onDragOver={e => e.preventDefault()}
                         onDrop={e => { e.preventDefault(); pickImage(e.dataTransfer.files[0]); }}
-                        className="peer-focus-visible:ring-4 peer-focus-visible:ring-[#7e0707]/10 flex h-28 w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border border-dashed border-[#c7d7e4] bg-[#fbfdff] text-center text-[13px] leading-normal text-[#586482] transition hover:border-[#7e0707]/50 hover:bg-[#fdf7f7] max-sm:px-3 sm:h-36"
+                        className={`${imageBox} peer-focus-visible:ring-4 peer-focus-visible:ring-[#7e0707]/10 flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border border-dashed border-[#c7d7e4] bg-[#fbfdff] text-center text-[13px] leading-normal text-[#586482] transition hover:border-[#7e0707]/50 hover:bg-[#fdf7f7] max-sm:px-3`}
                     >
                         <Icon name="image" size={30} />
                         <span className="max-sm:hidden">Drag & drop an image here<br />or click to browse</span>

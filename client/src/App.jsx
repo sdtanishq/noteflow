@@ -24,8 +24,7 @@ const formatNote = note => {
 }
 
 const DetailPage = ({ notes, loading, onDelete, onEdit }) => {
-  const { id } = useParams();
-  const note = notes.find(n => n._id === id);
+  const note = notes.find(n => n._id === useParams().id);
 
   if (loading || !note) {
     return (
@@ -43,8 +42,6 @@ const App = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const confirm = useConfirm();
-  const [editIn, setEditIn] = useState("dialog");
-  const isHome = pathname === "/";
 
   const [tab, setTab] = useState("All Notes");
   const [notes, setNotes] = useState([]);
@@ -54,6 +51,7 @@ const App = () => {
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
+  // Load the user and notes once, when the app opens
   useEffect(() => {
     if (pathname === "/login") return;
 
@@ -63,31 +61,19 @@ const App = () => {
 
     api.get("/api/notes")
       .then(res => setNotes(res.data.notes.map(formatNote)))
-      .catch(err => {
-        if (err.response?.status === 401) navigate("/login", { replace: true });
-        else console.error(err.response?.data?.message || err.message);
-      })
+      .catch(err => handleError(err, "Could not load notes"))
       .finally(() => setLoading(false));
-  }, [pathname]);
+  }, []);
 
-  // Clear any edit when the page changes
-  useEffect(() => { setEditing(null); }, [pathname]);
+  // 401 means logged out, so go to login. Anything else shows a message.
+  const handleError = (err, fallback) => {
+    if (err.response?.status === 401) navigate("/login", { replace: true });
+    else alert(err.response?.data?.message || fallback);
+  }
 
   const addNote = note => setNotes(prev => [formatNote(note), ...prev]);
 
-  const updateNote = note => {
-    setNotes(prev => prev.map(n => n._id === note._id ? formatNote(note) : n));
-    setEditing(null);
-  };
-
-  const startEdit = note => {
-    const useSidebar = isHome && window.innerWidth >= 640;
-
-    setEditing(note);
-    setEditIn(useSidebar ? "sidebar" : "dialog");
-
-    if (useSidebar && window.innerWidth <= 850) window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  const updateNote = note => setNotes(prev => prev.map(n => n._id === note._id ? formatNote(note) : n));
 
   const closeForm = () => {
     setCreateOpen(false);
@@ -95,30 +81,20 @@ const App = () => {
   }
 
   const deleteNote = async id => {
-    const ok = await confirm({
-      title: "Delete this note?",
-      message: "This can't be undone.",
-      confirmText: "Delete"
-    });
+    const ok = await confirm({ title: "Delete this note?", message: "This can't be undone.", confirmText: "Delete" });
     if (!ok) return;
 
     try {
       await api.delete(`/api/notes/${id}`);
-      if (pathname !== "/") navigate("/");
+      navigate("/");
       setNotes(prev => prev.filter(n => n._id !== id));
     } catch (err) {
-      if (err.response?.status === 401) navigate("/login", { replace: true });
-      else alert(err.response?.data?.message || "Could not delete note");
+      handleError(err, "Could not delete note");
     }
-  };
+  }
 
   const logout = async () => {
-    const ok = await confirm({
-      title: "Log out?",
-      message: "You'll need to log in again to see your notes.",
-      confirmText: "Log out",
-      icon: "logout"
-    });
+    const ok = await confirm({ title: "Log out?", message: "You'll need to log in again to see your notes.", confirmText: "Log out", icon: "logout" });
     if (!ok) return;
 
     try {
@@ -127,24 +103,21 @@ const App = () => {
       setUser(null);
       navigate("/login", { replace: true });
     } catch (err) {
-      alert(err.response?.data?.message || "Could not log out");
+      handleError(err, "Could not log out");
     }
-  };
-
-  // The dialog opens for: create on mobile, edit on mobile, edit on the detail page
-  const dialogOpen = createOpen || (editing !== null && editIn === "dialog");
+  }
 
   if (pathname === "/login") return <Authentication />;
 
   return (
     <main className="min-h-screen pb-20 sm:pb-0 select-none">
       <Header tab={tab} setTab={setTab} user={user} onLogout={logout} onCreate={() => setCreateOpen(true)} />
-      <NoteDialog open={dialogOpen} note={editing} onClose={closeForm} onCreated={addNote} onUpdated={updateNote} />
+      <NoteDialog open={createOpen || editing !== null} note={editing} onClose={closeForm} onCreated={addNote} onUpdated={updateNote} />
 
       <Routes>
         <Route path="/" element={
           <div className="mx-auto grid max-w-400 grid-cols-[345px_minmax(0,1fr)] gap-3.5 p-4.5 max-[850px]:grid-cols-1 max-[850px]:p-2.5 max-[540px]:p-2">
-            <Sidebar note={editIn === "sidebar" ? editing : null} onCreated={addNote} onUpdated={updateNote} onCancel={() => setEditing(null)} />
+            <Sidebar onCreated={addNote} />
 
             <section className="min-w-0">
               <div className="sticky top-14 z-4 -mt-2 mb-0 flex flex-wrap gap-3.25 pt-2 pb-2 before:absolute before:inset-0 before:-z-10 before:bg-linear-to-b before:from-white before:from-85% before:to-transparent min-[541px]:-mt-2.5 min-[541px]:pt-2.5 min-[541px]:pb-2.5 sm:top-17.5 min-[851px]:-mt-4.5 min-[851px]:pt-4.5 min-[851px]:pb-4.5 xl:flex-nowrap">
@@ -152,12 +125,12 @@ const App = () => {
                 <Search search={search} setSearch={setSearch} />
               </div>
 
-              <NotesGrid tab={tab} search={search} notes={notes} onDelete={deleteNote} onEdit={startEdit} />
+              <NotesGrid tab={tab} search={search} notes={notes} onDelete={deleteNote} onEdit={setEditing} />
             </section>
           </div>
         } />
 
-        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} onEdit={startEdit} />} />
+        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} onEdit={setEditing} />} />
       </Routes>
     </main>
   )
