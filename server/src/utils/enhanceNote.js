@@ -17,23 +17,38 @@ Your job:
 - If "title" is empty, return an empty string for "title".
 Return only JSON with exactly two string fields: "title" and "description".`;
 
+const MAX_TRIES = 3;
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
 const enhanceNote = async (title, description) => {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-    const response = await ai.models.generateContent({
-        model: process.env.GEMINI_MODEL,
-        contents: JSON.stringify({ title, description }),
-        config: {
-            systemInstruction,
-            responseMimeType: 'application/json',
-            temperature: 0.3,
-            thinkingConfig: {
-                thinkingLevel: 'minimal'
-            }
-        }
-    });
+    let response;
 
-    const text = response.text.replace(/```json|```/g, '').trim();
+    for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
+        try {
+            response = await ai.models.generateContent({
+                model: process.env.GEMINI_MODEL,
+                contents: JSON.stringify({ title, description }),
+                config: {
+                    systemInstruction,
+                    responseMimeType: 'application/json',
+                    temperature: 0.3,
+                    thinkingConfig: {
+                        thinkingLevel: 'minimal'
+                    }
+                }
+            });
+            break;
+        } catch (err) {
+            // 503 means the model is busy. Try again after a short wait. Any other error is thrown straight away.
+            if (err.status !== 503 || attempt === MAX_TRIES) throw err;
+            await wait(attempt * 1000);
+        }
+    }
+
+    // Models sometimes add ```json fences or extra words, so keep only the part from { to }
+    const text = response.text.slice(response.text.indexOf('{'), response.text.lastIndexOf('}') + 1);
     const parsed = outputSchema.parse(JSON.parse(text));
 
     return {
