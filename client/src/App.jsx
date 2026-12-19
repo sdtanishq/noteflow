@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Routes, Route, useParams, useLocation, useNavigate } from "react-router-dom"
+import SharedNote from "./components/SharedNote"
 import api from "./api"
 import { useConfirm } from "./components/ConfirmProvider"
 import Authentication from "./auth/Authentication"
@@ -23,7 +24,7 @@ const formatNote = note => {
   }
 }
 
-const DetailPage = ({ notes, loading, onDelete, onEdit }) => {
+const DetailPage = ({ notes, loading, onDelete, onEdit, onShare }) => {
   const note = notes.find(n => n._id === useParams().id);
 
   if (loading || !note) {
@@ -34,7 +35,7 @@ const DetailPage = ({ notes, loading, onDelete, onEdit }) => {
     );
   }
 
-  return <NoteDetail note={note} onDelete={() => onDelete(note._id)} onEdit={() => onEdit(note)} />
+  return <NoteDetail note={note} onDelete={() => onDelete(note._id)} onEdit={() => onEdit(note)} onShare={() => onShare(note)} />
 }
 
 const App = () => {
@@ -53,7 +54,7 @@ const App = () => {
 
   // Load the user and notes once, when the app opens
   useEffect(() => {
-    if (pathname === "/login") return;
+    if (pathname === "/login" || pathname.startsWith("/shared/")) return;
 
     api.get("/api/auth/check-auth")
       .then(res => setUser(res.data.user))
@@ -93,6 +94,34 @@ const App = () => {
     }
   }
 
+  const updateShareToken = (id, shareToken) => setNotes(prev => prev.map(n => n._id === id ? { ...n, shareToken } : n));
+
+  const shareNote = async note => {
+    try {
+      let token = note.shareToken;
+
+      if (!token) {
+        token = (await api.post(`/api/notes/${note._id}/share`)).data.shareToken;
+        updateShareToken(note._id, token);
+      }
+
+      const stop = await confirm({
+        title: "Share this note",
+        message: "Anyone with this link can view the title, description and image. They can't edit it.",
+        icon: "link",
+        link: `${window.location.origin}/shared/${token}`,
+        cancelText: "Close",
+        confirmText: "Stop sharing"
+      });
+      if (!stop) return;
+
+      await api.delete(`/api/notes/${note._id}/share`);
+      updateShareToken(note._id, null);
+    } catch (err) {
+      handleError(err, "Could not share note");
+    }
+  }
+
   const logout = async () => {
     const ok = await confirm({ title: "Log out?", message: "You'll need to log in again to see your notes.", confirmText: "Log out", icon: "logout" });
     if (!ok) return;
@@ -107,7 +136,7 @@ const App = () => {
     }
   }
 
-  if (pathname === "/login") return <Authentication />;
+  if (pathname.startsWith("/shared/")) return <Routes><Route path="/shared/:token" element={<SharedNote />} /></Routes>;
 
   return (
     <main className="min-h-screen pb-20 sm:pb-0 select-none">
@@ -125,12 +154,12 @@ const App = () => {
                 <Search search={search} setSearch={setSearch} />
               </div>
 
-              <NotesGrid tab={tab} search={search} notes={notes} onDelete={deleteNote} onEdit={setEditing} />
+              <NotesGrid tab={tab} search={search} notes={notes} onDelete={deleteNote} onEdit={setEditing} onShare={shareNote} />
             </section>
           </div>
         } />
 
-        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} onEdit={setEditing} />} />
+        <Route path="/:id" element={<DetailPage notes={notes} loading={loading} onDelete={deleteNote} onEdit={setEditing} onShare={shareNote} />} />
       </Routes>
     </main>
   )
