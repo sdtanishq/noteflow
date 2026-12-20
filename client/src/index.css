@@ -1,7 +1,59 @@
 @import "tailwindcss";
 @import "@fontsource-variable/fredoka";
 
-@theme {
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --card: #ffffff;
+  --field: #ffffff;
+  --ink: #111633;
+  --muted: #687796;
+  --faint: #8090aa;
+  --line: #e6eef5;
+  --soft: #fbf1f1;
+  --soft-hover: #f7e3e3;
+  --tint: #f5d5d5;
+  --soft-line: #f3dcdc;
+  --brand: #7e0707;
+}
+
+.dark {
+  color-scheme: dark;
+  --page: #15131a;
+  --card: #1e1b24;
+  --field: #17151c;
+  --ink: #f2edf0;
+  --muted: #a8a1ad;
+  --faint: #8c8593;
+  --line: #2f2b38;
+  --soft: #2b1a1e;
+  --soft-hover: #382127;
+  --tint: #43262b;
+  --soft-line: #4d2c31;
+  --brand: #f28b8b;
+}
+
+@theme inline {
   --font-brand: "Fredoka Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", sans-serif;
+
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-soft-hover: var(--soft-hover);
+  --color-tint: var(--tint);
+  --color-soft-line: var(--soft-line);
+  --color-brand: var(--brand);
+}
+
+body {
+  background-color: var(--page);
+  color: var(--ink);
 }

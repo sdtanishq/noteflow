@@ -4,47 +4,48 @@ export function Brand({ compact = false }) {
 
     return (
         <div className="inline-flex items-center gap-2.75 whitespace-nowrap">
-            <img src="/noteflow.png" alt="" draggable="false" className={`${imageSize} shrink-0 object-contain object-left`} />
-            <strong className={`${textSize} font-brand text-xl font-semibold tracking-wide text-[#7e0707] md:text-[25px]`}>
+            <img src="/noteflow.png" alt="" draggable="false" className={`${imageSize} shrink-0 object-contain object-left dark:brightness-175`} />
+            <strong className={`${textSize} font-brand text-xl font-semibold tracking-wide text-brand md:text-[25px]`}>
                 noteflow
             </strong>
         </div>
     )
 }
 
+// The drawing uses theme colors, so it changes with dark mode
 function NotesIllustration() {
     return (
         <svg viewBox="130 20 500 250" preserveAspectRatio="xMinYMid meet" className="block h-full w-full">
             {/* Window */}
-            <rect x="130" y="20" width="500" height="250" rx="16" fill="#fff" stroke="#f0d4d4" strokeWidth="2" />
+            <rect x="130" y="20" width="500" height="250" rx="16" strokeWidth="2" className="fill-card stroke-soft-line" />
 
             {/* Header */}
-            <line x1="130" y1="52" x2="630" y2="52" stroke="#f3dcdc" strokeWidth="2" />
-            <circle cx="606" cy="37" r="7" fill="#7e0707" />
+            <line x1="130" y1="52" x2="630" y2="52" strokeWidth="2" className="stroke-soft-line" />
+            <circle cx="606" cy="37" r="7" className="fill-brand" />
 
             {/* Sidebar */}
-            <rect x="146" y="66" width="120" height="190" rx="10" fill="#fbf1f1" />
-            <rect x="158" y="230" width="96" height="16" rx="6" fill="#7e0707" />
+            <rect x="146" y="66" width="120" height="190" rx="10" className="fill-soft" />
+            <rect x="158" y="230" width="96" height="16" rx="6" className="fill-brand" />
 
             {/* Stats */}
-            <rect x="282" y="66" width="76" height="28" rx="8" fill="#fbf1f1" />
-            <rect x="366" y="66" width="76" height="28" rx="8" fill="#fbf1f1" />
-            <rect x="450" y="66" width="76" height="28" rx="8" fill="#fbf1f1" />
+            <rect x="282" y="66" width="76" height="28" rx="8" className="fill-soft" />
+            <rect x="366" y="66" width="76" height="28" rx="8" className="fill-soft" />
+            <rect x="450" y="66" width="76" height="28" rx="8" className="fill-soft" />
 
             {/* Notes */}
-            <rect x="282" y="106" width="104" height="70" rx="10" fill="#f5d5d5" />
-            <rect x="396" y="106" width="104" height="70" rx="10" fill="#fbf1f1" />
-            <rect x="510" y="106" width="104" height="70" rx="10" fill="#fbf1f1" />
-            <rect x="282" y="186" width="104" height="70" rx="10" fill="#fbf1f1" />
-            <rect x="396" y="186" width="104" height="70" rx="10" fill="#f5d5d5" />
-            <rect x="510" y="186" width="104" height="70" rx="10" fill="#fbf1f1" />
+            <rect x="282" y="106" width="104" height="70" rx="10" className="fill-tint" />
+            <rect x="396" y="106" width="104" height="70" rx="10" className="fill-soft" />
+            <rect x="510" y="106" width="104" height="70" rx="10" className="fill-soft" />
+            <rect x="282" y="186" width="104" height="70" rx="10" className="fill-soft" />
+            <rect x="396" y="186" width="104" height="70" rx="10" className="fill-tint" />
+            <rect x="510" y="186" width="104" height="70" rx="10" className="fill-soft" />
         </svg>
     )
 }
 
 export function AuthLayout({ heroTitle, heroDescription, cardMinH = "", cardBrandGap = "", onSubmit, children }) {
     return (
-        <main className="relative isolate min-h-screen overflow-y-auto bg-[radial-gradient(circle_at_45%_48%,#fff,#f5faff_54%,#eff7fd)] lg:overflow-hidden">
+        <main className="relative isolate min-h-screen overflow-y-auto bg-[radial-gradient(circle_at_45%_48%,#fff,#f5faff_54%,#eff7fd)] lg:overflow-hidden dark:bg-none dark:bg-page">
 
             {/* Top brand */}
             <div className="hidden lg:absolute lg:left-[4.6%] lg:top-10 lg:block lg:text-left">
@@ -62,10 +63,10 @@ export function AuthLayout({ heroTitle, heroDescription, cardMinH = "", cardBran
                     </div>
 
                     <div className="text-center lg:mt-6 lg:text-left">
-                        <h1 className="mb-3 text-[27px] leading-tight text-[#080d37] sm:text-[30px] lg:text-[34px]">
+                        <h1 className="mb-3 text-[27px] leading-tight text-ink sm:text-[30px] lg:text-[34px]">
                             {heroTitle}
                         </h1>
-                        <p className="mx-auto max-w-120 text-sm text-[#667694] sm:text-base lg:mx-0 lg:text-[18px]">
+                        <p className="mx-auto max-w-120 text-sm text-muted sm:text-base lg:mx-0 lg:text-[18px]">
                             {heroDescription}
                         </p>
                     </div>
@@ -74,7 +75,7 @@ export function AuthLayout({ heroTitle, heroDescription, cardMinH = "", cardBran
                 {/* Right */}
                 <form
                     onSubmit={onSubmit}
-                    className={`mx-auto w-full max-w-145 rounded-2xl border border-[#dce6ee] bg-white/90 p-5 shadow-[0_13px_38px_rgba(83,104,135,.1)] sm:p-9 ${cardMinH}`}
+                    className={`mx-auto w-full max-w-145 rounded-2xl border border-line bg-card/90 p-5 shadow-[0_13px_38px_rgba(83,104,135,.1)] sm:p-9 ${cardMinH}`}
                 >
                     <div className={`flex justify-center ${cardBrandGap}`}>
                         <Brand />
@@ -104,19 +105,19 @@ export function AuthIcon({ name, size = 20 }) {
 }
 
 export const authTitle =
-  "mb-1.5 text-2xl font-semibold leading-tight tracking-[-0.6px] text-[#2b0a0a] sm:text-[28px]";
+  "mb-1.5 text-2xl font-semibold leading-tight tracking-[-0.6px] text-ink sm:text-[28px]";
 export const authSubtitle =
-  "text-sm leading-normal text-[#8a6f6f] sm:text-[15px]";
+  "text-sm leading-normal text-muted sm:text-[15px]";
 
 export const inputWrapper =
-  "flex h-12 w-full min-w-0 items-center gap-3 rounded-[11px] border border-[#efd6d6] bg-white/75 px-4 text-[#a58888] transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-[#7e0707] focus-within:bg-white focus-within:text-[#7e0707] focus-within:ring-4 focus-within:ring-[#7e0707]/10 sm:h-13";
+  "flex h-12 w-full min-w-0 items-center gap-3 rounded-[11px] border border-soft-line bg-field px-4 text-muted transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-brand focus-within:text-brand focus-within:ring-4 focus-within:ring-brand/10 sm:h-13";
 export const inputField =
-  "min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[#2b0a0a] outline-none placeholder:text-[#b59c9c] placeholder:opacity-100";
+  "min-w-0 flex-1 border-0 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint placeholder:opacity-100";
 
 export const submitButton =
   "h-12 w-full rounded-[10px] border-0 bg-linear-to-br from-[#4a0303] to-[#7e0707] font-semibold text-white shadow-[0_6px_16px_rgba(126,7,7,.25)] transition duration-200 hover:-translate-y-px hover:shadow-[0_10px_22px_rgba(126,7,7,.32)] active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none";
 
 export const footerRow =
-  "flex items-center justify-center gap-1.5 text-sm text-[#8a6f6f]";
+  "flex items-center justify-center gap-1.5 text-sm text-muted";
 export const footerLink =
-  "border-0 bg-transparent p-0.5 font-semibold text-[#7e0707] hover:underline";
+  "border-0 bg-transparent p-0.5 font-semibold text-brand hover:underline";

@@ -1,11 +1,13 @@
-import { useId, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import api from "../api"
 import Icon from "../components/Icon"
 
-const label = "text-[13px] font-semibold text-slate-800";
-const field = "w-full rounded-[10px] border border-[#d8e3ed] bg-white px-3 text-base text-[#1c2544] outline-none transition placeholder:text-[#9aa6bb] hover:border-[#c3d2e0] focus:border-[#7e0707] focus:ring-4 focus:ring-[#7e0707]/10 sm:text-sm";
+const label = "text-[13px] font-semibold text-ink";
+const field = "w-full rounded-[10px] border border-line bg-field px-3 text-base text-ink outline-none transition placeholder:text-faint hover:border-muted/40 focus:border-brand focus:ring-4 focus:ring-brand/10 sm:text-sm";
 const imageBox = "h-28 sm:h-36";
 const aiButton = "flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
+const plainButton = "border-line bg-field text-muted hover:bg-ink/5";
+const softButton = "border-soft-line bg-soft text-brand hover:bg-soft-hover";
 
 const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
@@ -18,6 +20,13 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
     const [removeImage, setRemoveImage] = useState(false);
     const [enhancing, setEnhancing] = useState(false);
     const [original, setOriginal] = useState(null); // the text you typed, kept so Undo can bring it back
+
+    // Hide any error message after 3 seconds
+    useEffect(() => {
+        if (!error) return;
+        const timer = setTimeout(() => setError(""), 3000);
+        return () => clearTimeout(timer);
+    }, [error]);
 
     // Show the new image if chosen, otherwise the note's current image
     const shownImage = preview || (note?.image && !removeImage ? note.image : "");
@@ -45,7 +54,8 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
         dropNewImage();
         setRemoveImage(false);
         setOriginal(null);
-    };
+        setError("");
+    }
 
     // Enhance with AI button, and Enhance again
     const enhance = async () => {
@@ -107,15 +117,15 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
     return (
         // Typing by hand after enhancing switches back to the single button, so Undo can't erase your edits
-        <form ref={formRef} className="flex flex-col gap-4 sm:gap-5" onSubmit={handleSubmit} onReset={resetForm} onInput={() => original && setOriginal(null)}>
+        <form ref={formRef} className="flex flex-col gap-4 sm:gap-5" onSubmit={handleSubmit} onReset={resetForm} onInput={() => { setError(""); setOriginal(null); }}>
             <div className="flex gap-3.75">
                 <div className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#4a0303,#7e0707)] text-white">
                     <Icon name={note ? "edit" : "plus"} size={note ? 20 : 24} />
                 </div>
 
                 <div>
-                    <h2 className="my-1 text-[19px]">{note ? "Edit Note" : "Create Note"}</h2>
-                    <p className="m-0 text-[13px] leading-[1.4] text-[#687796]">
+                    <h2 className="my-1 text-[19px] text-ink">{note ? "Edit Note" : "Create Note"}</h2>
+                    <p className="m-0 text-[13px] leading-[1.4] text-muted">
                         {note ? <>Change anything you like,<br />then save your note.</> : <>Let your ideas flow.<br />We'll help them take shape.</>}
                     </p>
                 </div>
@@ -132,16 +142,16 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
                 {original ? (
                     <div className="mt-1 grid grid-cols-2 gap-3">
-                        <button type="button" onClick={undoEnhance} disabled={enhancing} className={`${aiButton} border-[#d8e3ed] bg-white text-[#465575] hover:bg-[#f8fafc]`}>
+                        <button type="button" onClick={undoEnhance} disabled={enhancing} className={`${aiButton} ${plainButton}`}>
                             <Icon name="back" size={18} /> Undo
                         </button>
 
-                        <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} border-[#f0d4d4] bg-[#fbf1f1] text-[#7e0707] hover:bg-[#f7e3e3]`}>
+                        <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} ${softButton}`}>
                             <Icon name="spark" /> {enhancing ? "Enhancing..." : "Enhance again"}
                         </button>
                     </div>
                 ) : (
-                    <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} mt-1 border-[#f0d4d4] bg-[#fbf1f1] text-[#7e0707] hover:bg-[#f7e3e3]`}>
+                    <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} ${softButton} mt-1`}>
                         <Icon name="spark" /> {enhancing ? "Enhancing..." : "Enhance with AI"}
                     </button>
                 )}
@@ -150,16 +160,16 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
             <div className="flex flex-col gap-1.5">
                 <span className={label}>
                     {note ? "Image" : "Add Image"}{" "}
-                    <em className="font-normal not-italic text-[#8491a9]">(optional)</em>
+                    <em className="font-normal not-italic text-faint">(optional)</em>
                 </span>
 
                 <input type="file" id={`${uid}-image`} accept="image/png,image/jpeg,image/webp" onChange={e => { pickImage(e.target.files[0]); e.target.value = ""; }} className="peer sr-only" />
 
                 {shownImage ? (
-                    <div className={`${imageBox} relative overflow-hidden rounded-[10px] border border-[#e6eef5] bg-[#fbfdff]`}>
+                    <div className={`${imageBox} relative overflow-hidden rounded-[10px] border border-line bg-field`}>
                         <img src={shownImage} alt="Image preview" className="size-full object-cover" draggable="false" />
 
-                        <button type="button" onClick={clearImage} aria-label="Remove image" className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-[#7e0707] shadow-md transition hover:bg-white active:scale-95">
+                        <button type="button" onClick={clearImage} aria-label="Remove image" className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-card/90 text-brand shadow-md transition hover:bg-card active:scale-95">
                             <Icon name="x" size={16} />
                         </button>
                     </div>
@@ -168,20 +178,20 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
                         htmlFor={`${uid}-image`}
                         onDragOver={e => e.preventDefault()}
                         onDrop={e => { e.preventDefault(); pickImage(e.dataTransfer.files[0]); }}
-                        className={`${imageBox} peer-focus-visible:ring-4 peer-focus-visible:ring-[#7e0707]/10 flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border border-dashed border-[#c7d7e4] bg-[#fbfdff] text-center text-[13px] leading-normal text-[#586482] transition hover:border-[#7e0707]/50 hover:bg-[#fdf7f7] max-sm:px-3`}
+                        className={`${imageBox} peer-focus-visible:ring-4 peer-focus-visible:ring-brand/10 flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border border-dashed border-line bg-field text-center text-[13px] leading-normal text-muted transition hover:border-brand/50 hover:bg-soft max-sm:px-3`}
                     >
                         <Icon name="image" size={30} />
                         <span className="max-sm:hidden">Drag & drop an image here<br />or click to browse</span>
                         <span className="sm:hidden">Tap to choose an image</span>
-                        <small className="text-[11px] text-[#8491a9]">JPG, PNG, WebP (Max 10MB)</small>
+                        <small className="text-[11px] text-faint">JPG, PNG, WebP (Max 10MB)</small>
                     </label>
                 )}
             </div>
 
-            {error && <p role="alert" className="-mb-2 text-sm text-red-700">{error}</p>}
+            {error && <p role="alert" className="-mb-2 text-sm text-red-700 dark:text-red-400">{error}</p>}
 
-            <div className="grid grid-cols-2 gap-3 border-t border-[#eef3f8] pt-4 sm:pt-5">
-                <button type="reset" onClick={onCancel} className="flex h-11 items-center justify-center gap-2 rounded-[10px] border border-[#d8e3ed] bg-white text-sm font-medium text-[#465575] transition hover:border-[#cbd5e1] hover:bg-[#f8fafc] active:scale-[0.98]">
+            <div className="grid grid-cols-2 gap-3 border-t border-line pt-4 sm:pt-5">
+                <button type="reset" onClick={onCancel} className={`flex h-11 items-center justify-center gap-2 rounded-[10px] border text-sm font-medium transition active:scale-[0.98] ${plainButton}`}>
                     <Icon name="x" /> Cancel
                 </button>
 

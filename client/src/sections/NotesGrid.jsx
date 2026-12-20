@@ -23,7 +23,7 @@ const NotesGrid = ({ tab, search, notes, onDelete, onEdit, onShare }) => {
             ))}
 
             {!filtered.length && (
-                <div className="p-25 text-center text-[#8793a7]">
+                <div className="p-25 text-center text-faint">
                     No notes found
                 </div>
             )}

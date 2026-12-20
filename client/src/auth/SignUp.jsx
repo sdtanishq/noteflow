@@ -37,7 +37,7 @@ export default function SignUp({ name, setName, email, setEmail, password, setPa
                     <button
                         type="button"
                         onClick={() => setShowPassword(prev => !prev)}
-                        className="-mr-2 grid size-9 shrink-0 place-items-center rounded-lg border-0 bg-transparent p-0 text-[#6f7d9c] hover:bg-[#fbf1f1] hover:text-[#7e0707]"
+                        className="-mr-2 grid size-9 shrink-0 place-items-center rounded-lg border-0 bg-transparent p-0 text-muted hover:bg-soft hover:text-brand"
                         aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                         <AuthIcon name={showPassword ? "eye-off" : "eye"} size={20} />

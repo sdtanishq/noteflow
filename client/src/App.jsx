@@ -30,7 +30,7 @@ const DetailPage = ({ notes, loading, onDelete, onEdit, onShare, onPin, onPdf })
 
   if (loading || !note) {
     return (
-      <p className="p-10 text-center text-[#8793a7]">
+      <p className="p-10 text-center text-faint">
         {loading ? "Loading..." : "Note not found."}
       </p>
     );
@@ -179,7 +179,7 @@ const App = () => {
             <Sidebar onCreated={addNote} />
 
             <section className="min-w-0">
-              <div className="sticky top-14 z-4 -mt-2 mb-0 flex flex-wrap gap-3.25 pt-2 pb-2 before:absolute before:inset-0 before:-z-10 before:bg-linear-to-b before:from-white before:from-85% before:to-transparent min-[541px]:-mt-2.5 min-[541px]:pt-2.5 min-[541px]:pb-2.5 sm:top-17.5 min-[851px]:-mt-4.5 min-[851px]:pt-4.5 min-[851px]:pb-4.5 xl:flex-nowrap">
+              <div className="sticky top-14 z-4 -mt-2 mb-0 flex flex-wrap gap-3.25 pt-2 pb-2 before:absolute before:inset-0 before:-z-10 before:bg-linear-to-b before:from-page before:from-85% before:to-transparent min-[541px]:-mt-2.5 min-[541px]:pt-2.5 min-[541px]:pb-2.5 sm:top-17.5 min-[851px]:-mt-4.5 min-[851px]:pt-4.5 min-[851px]:pb-4.5 xl:flex-nowrap">
                 <StatsCard notes={notes} />
                 <Search search={search} setSearch={setSearch} />
               </div>
