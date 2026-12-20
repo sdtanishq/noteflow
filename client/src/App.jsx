@@ -53,7 +53,7 @@ const App = () => {
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  // Load the user and notes once, when the app opens
+  // Load the user, then every page of notes (50 at a time)
   useEffect(() => {
     if (pathname === "/login" || pathname.startsWith("/shared/")) return;
 
@@ -61,10 +61,27 @@ const App = () => {
       .then(res => setUser(res.data.user))
       .catch(() => { });
 
-    api.get("/api/notes")
-      .then(res => setNotes(res.data.notes.map(formatNote)))
-      .catch(err => handleError(err, "Could not load notes"))
-      .finally(() => setLoading(false));
+    const loadNotes = async () => {
+      let all = [];
+      let page = 1;
+      let hasMore = true;
+
+      try {
+        while (hasMore) {
+          const res = await api.get("/api/notes", { params: { page, limit: 50 } });
+          all = [...all, ...res.data.notes.map(formatNote)];
+          setNotes(all);
+          hasMore = res.data.hasMore;
+          page++;
+        }
+      } catch (err) {
+        handleError(err, "Could not load notes");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadNotes();
   }, []);
 
   // 401 means logged out, so go to login. Anything else shows a message.
