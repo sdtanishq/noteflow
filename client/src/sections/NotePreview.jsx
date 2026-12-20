@@ -5,7 +5,7 @@ const iconButton = "relative z-10 grid h-6.75 w-6.75 place-items-center rounded-
 
 const NotePreview = ({ note, onDelete, onEdit, onShare }) => {
     return (
-        <article className="relative flex h-71.25 cursor-pointer flex-col overflow-hidden rounded-xl border border-line bg-card/90 p-3.25 shadow-[0_3px_13px_rgba(83,106,141,0.055)] transition duration-200 hover:-translate-y-0.5 hover:border-soft-line hover:shadow-[0_9px_24px_rgba(126,7,7,0.10)] has-[h3>a:focus-visible]:outline-2 has-[h3>a:focus-visible]:outline-offset-2 has-[h3>a:focus-visible]:outline-brand">
+        <article className="relative isolate flex h-71.25 cursor-pointer flex-col overflow-hidden rounded-xl border border-line bg-card/90 p-3.25 shadow-[0_3px_13px_rgba(83,106,141,0.055)] transition duration-200 hover:-translate-y-0.5 hover:border-soft-line hover:shadow-[0_9px_24px_rgba(126,7,7,0.10)] has-[h3>a:focus-visible]:outline-2 has-[h3>a:focus-visible]:outline-offset-2 has-[h3>a:focus-visible]:outline-brand">
 
             <div className="mb-2.25 flex min-h-7 items-start justify-between gap-1.75">
                 {/* Note Type */}
