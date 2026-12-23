@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef, useState } from "react"
 import api from "../api"
 import Icon from "../components/Icon"
+import Message from "../components/Message"
 
 const label = "text-[13px] font-semibold text-ink";
 const field = "w-full rounded-[10px] border border-line bg-field px-3 text-base text-ink outline-none transition placeholder:text-faint hover:border-muted/40 focus:border-brand focus:ring-4 focus:ring-brand/10 sm:text-sm";
 const imageBox = "h-28 sm:h-36";
-const aiButton = "flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
+const aiButton = "flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] border py-2 text-center text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
 const plainButton = "border-line bg-field text-muted hover:bg-ink/5";
 const softButton = "border-soft-line bg-soft text-brand hover:bg-soft-hover";
+const errorButton = "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400";
 
 const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
@@ -15,6 +17,7 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
     const formRef = useRef(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const [aiError, setAiError] = useState("");
     const [newImage, setNewImage] = useState(null);
     const [preview, setPreview] = useState("");
     const [removeImage, setRemoveImage] = useState(false);
@@ -23,10 +26,10 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
     // Hide any error message after 3 seconds
     useEffect(() => {
-        if (!error) return;
-        const timer = setTimeout(() => setError(""), 3000);
+        if (!error && !aiError) return;
+        const timer = setTimeout(() => { setError(""); setAiError(""); }, 3000);
         return () => clearTimeout(timer);
-    }, [error]);
+    }, [error, aiError]);
 
     // Show the new image if chosen, otherwise the note's current image
     const shownImage = preview || (note?.image && !removeImage ? note.image : "");
@@ -55,6 +58,7 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
         setRemoveImage(false);
         setOriginal(null);
         setError("");
+        setAiError("");
     }
 
     // Enhance with AI button, and Enhance again
@@ -63,9 +67,9 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
         // Enhance again uses the text you originally typed, so the AI doesn't drift from your meaning
         const source = original || { title: title.value.trim(), description: description.value.trim() };
-        if (!source.title || !source.description) return setError("Write a title and description first");
+        if (!source.title || !source.description) return setAiError("Write a title and description first");
 
-        setError("");
+        setAiError("");
         setEnhancing(true);
 
         try {
@@ -74,7 +78,7 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
             description.value = res.data.enhanced.description;
             setOriginal(source);
         } catch (err) {
-            setError(err.response?.data?.message || "AI enhancement failed, please try again");
+            setAiError(err.response?.data?.message || "AI enhancement failed, please try again");
         } finally {
             setEnhancing(false);
         }
@@ -117,7 +121,7 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
     return (
         // Typing by hand after enhancing switches back to the single button, so Undo can't erase your edits
-        <form ref={formRef} className="flex flex-col gap-4 sm:gap-5" onSubmit={handleSubmit} onReset={resetForm} onInput={() => { setError(""); setOriginal(null); }}>
+        <form ref={formRef} className="relative flex flex-col gap-4 sm:gap-5" onSubmit={handleSubmit} onReset={resetForm} onInput={() => { setError(""); setAiError(""); setOriginal(null); }}>
             <div className="flex gap-3.75">
                 <div className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#4a0303,#7e0707)] text-white">
                     <Icon name={note ? "edit" : "plus"} size={note ? 20 : 24} />
@@ -131,6 +135,12 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
                 </div>
             </div>
 
+            {error && (
+                <div className="absolute inset-x-0 top-0 z-10 rounded-[10px] bg-card shadow-lg">
+                    <Message error={error} />
+                </div>
+            )}
+
             <div className="flex flex-col gap-1.5">
                 <label className={label} htmlFor={`${uid}-title`}>Title</label>
                 <input type="text" name="title" id={`${uid}-title`} defaultValue={note?.title} maxLength={100} placeholder="e.g. a title even ai can't beat" className={`${field} h-11`} required />
@@ -138,7 +148,7 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
 
             <div className="flex flex-col gap-1.5">
                 <label className={label} htmlFor={`${uid}-description`}>Description</label>
-                <textarea name="description" id={`${uid}-description`} defaultValue={note?.description} maxLength={3000} placeholder="e.g. don't press that sparkle... unless you want magic." className={`${field} block h-24 resize-none pb-8 pt-2.5 sm:h-32`} />
+                <textarea name="description" id={`${uid}-description`} defaultValue={note?.description} maxLength={3000} placeholder="e.g. don't press that sparkle... unless you want magic." className={`${field} block h-24 resize-none pb-8 pt-2.5 sm:h-28`} />
 
                 {original ? (
                     <div className="mt-1 grid grid-cols-2 gap-3">
@@ -146,13 +156,13 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
                             <Icon name="back" size={18} /> Undo
                         </button>
 
-                        <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} ${softButton}`}>
-                            <Icon name="spark" /> {enhancing ? "Enhancing..." : "Enhance again"}
+                        <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} ${aiError ? errorButton : softButton}`}>
+                            {aiError || <><Icon name="spark" /> {enhancing ? "Enhancing..." : "Enhance again"}</>}
                         </button>
                     </div>
                 ) : (
-                    <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} ${softButton} mt-1`}>
-                        <Icon name="spark" /> {enhancing ? "Enhancing..." : "Enhance with AI"}
+                    <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} ${aiError ? errorButton : softButton} mt-1`}>
+                        {aiError || <><Icon name="spark" /> {enhancing ? "Enhancing..." : "Enhance with AI"}</>}
                     </button>
                 )}
             </div>
@@ -187,8 +197,6 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
                     </label>
                 )}
             </div>
-
-            {error && <p role="alert" className="-mb-2 text-sm text-red-700 dark:text-red-400">{error}</p>}
 
             <div className="grid grid-cols-2 gap-3 border-t border-line pt-4 sm:pt-5">
                 <button type="reset" onClick={onCancel} className={`flex h-11 items-center justify-center gap-2 rounded-[10px] border text-sm font-medium transition active:scale-[0.98] ${plainButton}`}>

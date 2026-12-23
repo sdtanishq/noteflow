@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../api";
-import { AuthIcon, AuthLayout, authSubtitle, authTitle, inputField, inputWrapper, submitButton } from "./AuthShared";
+import { AuthIcon, AuthLayout, AuthMessage, authSubtitle, authTitle, inputField, inputWrapper, submitButton } from "./AuthShared";
 
 export default function ResetPassword() {
 
@@ -43,6 +43,8 @@ export default function ResetPassword() {
                 <p className={authSubtitle}>Use 8 to 64 characters, with uppercase, lowercase, a number and a special character.</p>
             </div>
 
+            <AuthMessage error={error} />
+
             <div className="mt-4 grid grid-cols-1 gap-3 sm:mt-5 sm:gap-4">
                 <label className={inputWrapper}>
                     <span className="sr-only">New password</span>
@@ -64,12 +66,10 @@ export default function ResetPassword() {
                     <input className={inputField} type={showPassword ? "text" : "password"} placeholder="Confirm password" autoComplete="new-password" minLength={8} value={confirm} onChange={event => setConfirm(event.target.value)} required />
                 </label>
 
-                <button type="submit" disabled={loading} className={`${submitButton} mt-1`}>
+                <button type="submit" disabled={loading} className={submitButton}>
                     {loading ? "Saving..." : "Save new password"}
                 </button>
             </div>
-
-            {error && <p role="alert" className="mt-3 text-center text-sm text-red-700 dark:text-red-400">{error}</p>}
         </AuthLayout>
     )
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 import api from "../api"
 import Icon from "./Icon"
+import Message from "./Message"
 
 const SharedNote = () => {
     const { token } = useParams();
@@ -14,13 +15,8 @@ const SharedNote = () => {
             .catch(() => setFailed(true));
     }, [token]);
 
-    if (failed || !note) {
-        return (
-            <p className="p-10 text-center text-faint [font-family:'DM_Sans',sans-serif]">
-                {failed ? "This link is invalid or was removed." : "Loading..."}
-            </p>
-        );
-    }
+    if (failed) return <Message error="This link is invalid or was removed." className="mx-auto mt-10 w-[min(420px,calc(100%-32px))]" />;
+    if (!note) return <p className="p-10 text-center text-faint">Loading...</p>;
 
     const isImage = Boolean(note.imageUrl);
 

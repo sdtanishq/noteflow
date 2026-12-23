@@ -1,3 +1,5 @@
+import Message from "../components/Message";
+
 export function Brand({ compact = false }) {
     const imageSize = compact ? "size-11" : "size-10.75"
     const textSize = compact ? "text-2xl sm:text-[27px]" : "text-[25px] sm:text-[29px]"
@@ -104,21 +106,7 @@ export function AuthIcon({ name, size = 20 }) {
     );
 }
 
-// One message at a time: an error replaces the notice
-export function AuthMessage({ error, notice }) {
-    const text = error || notice;
-    if (!text) return null;
-
-    const color = error
-        ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400"
-        : "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-400";
-
-    return (
-        <p role={error ? "alert" : "status"} className={`mt-4 rounded-[10px] border px-3 py-2.5 text-center text-sm sm:mt-5 ${color}`}>
-            {text}
-        </p>
-    )
-}
+export const AuthMessage = props => <Message className="mt-4 sm:mt-5" {...props} />;
 
 export const authTitle =
   "mb-1.5 text-2xl font-semibold leading-tight tracking-[-0.6px] text-ink sm:text-[28px]";

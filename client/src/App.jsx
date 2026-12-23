@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react"
 import { Routes, Route, useParams, useLocation, useNavigate } from "react-router-dom"
 import api from "./api"
+import formatNote from "./utils/formatNote"
 import { useConfirm } from "./components/ConfirmProvider"
 import Authentication from "./auth/Authentication"
+import ResetPassword from "./auth/ResetPassword"
 import Header from "./sections/Header"
 import Sidebar from "./sections/Sidebar"
 import StatsCard from "./sections/StatsCard"
@@ -11,39 +13,14 @@ import NotesGrid from "./sections/NotesGrid"
 import NoteDetail from "./components/NoteDetail"
 import NoteDialog from "./components/NoteDialog"
 import SharedNote from "./components/SharedNote"
-import ResetPassword from "./auth/ResetPassword"
-
-
-const formatNote = note => {
-    const created = new Date(note.createdAt);
-
-    return {
-        ...note,
-        image: note.imageUrl,
-        type: note.imageUrl ? "Image" : "Text",
-        date: created.toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        }),
-        time: created.toLocaleTimeString("en-IN", {
-            hour: "numeric",
-            minute: "2-digit"
-        })
-    }
-}
+import Message from "./components/Message"
 
 const DetailPage = ({ notes, loading, onDelete, onEdit, onShare, onPin, onPdf }) => {
     const { id } = useParams();
     const note = notes.find(n => n._id === id);
 
-    if (loading || !note) {
-        return (
-            <p className="p-10 text-center text-faint">
-                {loading ? "Loading..." : "Note not found."}
-            </p>
-        );
-    }
+    if (loading) return <p className="p-10 text-center text-faint">Loading...</p>;
+    if (!note) return <Message error="Note not found." className="mx-auto mt-10 w-[min(420px,calc(100%-32px))]" />;
 
     return (
         <NoteDetail
@@ -70,11 +47,26 @@ const App = () => {
     const [user, setUser] = useState(null);
     const [createOpen, setCreateOpen] = useState(false);
     const [editing, setEditing] = useState(null);
+    const [message, setMessage] = useState("");
+
+    // 401 means logged out, so go to login. Anything else shows a message.
+    const handleError = (err, fallback) => {
+        if (err.response?.status === 401) navigate("/login", { replace: true });
+        else setMessage(err.response ? err.response.data?.message || fallback : "Can't reach the server. Please try again.");
+    }
+
+    // Runs an action and shows a message if it fails
+    const run = async (action, fallback) => {
+        try {
+            await action();
+        } catch (err) {
+            handleError(err, fallback);
+        }
+    }
 
     // Load the user, then every page of notes (50 at a time)
     useEffect(() => {
         if (pathname === "/login" || pathname.startsWith("/shared/") || pathname.startsWith("/reset-password/")) return;
-        if (pathname.startsWith("/reset-password/")) return <Routes><Route path="/reset-password/:token" element={<ResetPassword />} /></Routes>;
 
         api.get("/api/auth/check-auth")
             .then(res => setUser(res.data.user))
@@ -85,7 +77,7 @@ const App = () => {
             let page = 1;
             let hasMore = true;
 
-            try {
+            await run(async () => {
                 while (hasMore) {
                     const res = await api.get("/api/notes", { params: { page, limit: 50 } });
                     all = [...all, ...res.data.notes.map(formatNote)];
@@ -93,30 +85,26 @@ const App = () => {
                     hasMore = res.data.hasMore;
                     page++;
                 }
-            } catch (err) {
-                handleError(err, "Could not load notes");
-            } finally {
-                setLoading(false);
-            }
+            }, "Could not load notes");
+
+            setLoading(false);
         };
 
         loadNotes();
     }, []);
 
-    // 401 means logged out, so go to login. Anything else shows a message.
-    const handleError = (err, fallback) => {
-        if (err.response?.status === 401) {
-            navigate("/login", { replace: true });
-        } else {
-            alert(err.response?.data?.message || fallback);
-        }
-    }
+    // Hide the message after 3 seconds
+    useEffect(() => {
+        if (!message) return;
+        const timer = setTimeout(() => setMessage(""), 3000);
+        return () => clearTimeout(timer);
+    }, [message]);
 
     const addNote = note => setNotes(prev => [formatNote(note), ...prev]);
 
-    const updateNote = note => {
-        setNotes(prev => prev.map(n => n._id === note._id ? formatNote(note) : n));
-    }
+    const updateNote = note => setNotes(prev => prev.map(n => n._id === note._id ? formatNote(note) : n));
+
+    const updateShareToken = (id, shareToken) => setNotes(prev => prev.map(n => n._id === id ? { ...n, shareToken } : n));
 
     const closeForm = () => {
         setCreateOpen(false);
@@ -124,130 +112,83 @@ const App = () => {
     }
 
     const deleteNote = async id => {
-        const ok = await confirm({
-            title: "Delete this note?",
-            message: "This can't be undone.",
-            confirmText: "Delete"
-        });
+        const ok = await confirm({ title: "Delete this note?", message: "This can't be undone.", confirmText: "Delete" });
         if (!ok) return;
 
-        try {
+        run(async () => {
             await api.delete(`/api/notes/${id}`);
             navigate("/");
             setNotes(prev => prev.filter(n => n._id !== id));
-        } catch (err) {
-            handleError(err, "Could not delete note");
+        }, "Could not delete note");
+    }
+
+    const shareNote = note => run(async () => {
+        let token = note.shareToken;
+
+        if (!token) {
+            token = (await api.post(`/api/notes/${note._id}/share`)).data.shareToken;
+            updateShareToken(note._id, token);
         }
-    }
 
-    const updateShareToken = (id, shareToken) => {
-        setNotes(prev => prev.map(n => n._id === id ? { ...n, shareToken } : n));
-    }
+        const stop = await confirm({
+            title: "Share this note",
+            message: "Anyone with this link can view the title, description and image. They can't edit it.",
+            icon: "link",
+            link: `${window.location.origin}/shared/${token}`,
+            cancelText: "Close",
+            confirmText: "Stop sharing"
+        });
+        if (!stop) return;
 
-    const shareNote = async note => {
-        try {
-            let token = note.shareToken;
+        await api.delete(`/api/notes/${note._id}/share`);
+        updateShareToken(note._id, null);
+    }, "Could not share note");
 
-            if (!token) {
-                token = (await api.post(`/api/notes/${note._id}/share`)).data.shareToken;
-                updateShareToken(note._id, token);
-            }
+    const togglePin = note => run(async () => {
+        const res = note.isPinned
+            ? await api.delete(`/api/notes/${note._id}/pin`)
+            : await api.post(`/api/notes/${note._id}/pin`);
 
-            const stop = await confirm({
-                title: "Share this note",
-                message: "Anyone with this link can view the title, description and image. They can't edit it.",
-                icon: "link",
-                link: `${window.location.origin}/shared/${token}`,
-                cancelText: "Close",
-                confirmText: "Stop sharing"
-            });
-            if (!stop) return;
+        setNotes(prev => prev.map(n => n._id === note._id ? { ...n, isPinned: res.data.isPinned, pinnedAt: res.data.pinnedAt } : n));
+    }, "Could not update pin");
 
-            await api.delete(`/api/notes/${note._id}/share`);
-            updateShareToken(note._id, null);
-        } catch (err) {
-            handleError(err, "Could not share note");
-        }
-    }
+    const downloadPdf = note => run(async () => {
+        const res = await api.get(`/api/notes/${note._id}/pdf`, { responseType: "blob" });
+        const fileName = note.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "note";
 
-    const togglePin = async note => {
-        try {
-            const res = note.isPinned
-                ? await api.delete(`/api/notes/${note._id}/pin`)
-                : await api.post(`/api/notes/${note._id}/pin`);
-
-            setNotes(prev => prev.map(n =>
-                n._id === note._id
-                    ? { ...n, isPinned: res.data.isPinned, pinnedAt: res.data.pinnedAt }
-                    : n
-            ));
-        } catch (err) {
-            handleError(err, "Could not update pin");
-        }
-    }
-
-    const downloadPdf = async note => {
-        try {
-            const res = await api.get(`/api/notes/${note._id}/pdf`, { responseType: "blob" });
-            const fileName = note.title
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, "-")
-                .replace(/^-|-$/g, "")
-                .slice(0, 50) || "note";
-
-            const url = URL.createObjectURL(res.data);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = `${fileName}.pdf`;
-            link.click();
-            URL.revokeObjectURL(url);
-        } catch (err) {
-            handleError(err, "Could not download PDF");
-        }
-    }
+        const url = URL.createObjectURL(res.data);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${fileName}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+    }, "Could not download PDF");
 
     const logout = async () => {
-        const ok = await confirm({
-            title: "Log out?",
-            message: "You'll need to log in again to see your notes.",
-            confirmText: "Log out",
-            icon: "logout"
-        });
+        const ok = await confirm({ title: "Log out?", message: "You'll need to log in again to see your notes.", confirmText: "Log out", icon: "logout" });
         if (!ok) return;
 
-        try {
+        run(async () => {
             await api.post("/api/auth/logout");
             setNotes([]);
             setUser(null);
             navigate("/login", { replace: true });
-        } catch (err) {
-            handleError(err, "Could not log out");
-        }
+        }, "Could not log out");
     }
 
     if (pathname === "/login") return <Authentication />;
-
     if (pathname.startsWith("/shared/")) return <Routes><Route path="/shared/:token" element={<SharedNote />} /></Routes>;
-    
     if (pathname.startsWith("/reset-password/")) return <Routes><Route path="/reset-password/:token" element={<ResetPassword />} /></Routes>;
 
     return (
         <main className="min-h-screen pb-20 sm:pb-0 select-none">
-            <Header
-                tab={tab}
-                setTab={setTab}
-                user={user}
-                onLogout={logout}
-                onCreate={() => setCreateOpen(true)}
-            />
+            <Header tab={tab} setTab={setTab} user={user} onLogout={logout} onCreate={() => setCreateOpen(true)} />
 
-            <NoteDialog
-                open={createOpen || editing !== null}
-                note={editing}
-                onClose={closeForm}
-                onCreated={addNote}
-                onUpdated={updateNote}
-            />
+            <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 mx-auto w-[min(420px,calc(100%-32px))] rounded-[10px] bg-card sm:bottom-6">
+                <Message error={message} />
+            </div>
+
+            <NoteDialog open={createOpen || editing !== null} note={editing} onClose={closeForm} onCreated={addNote} onUpdated={updateNote} />
 
             <Routes>
                 <Route path="/" element={
@@ -260,28 +201,13 @@ const App = () => {
                                 <Search search={search} setSearch={setSearch} />
                             </div>
 
-                            <NotesGrid
-                                tab={tab}
-                                search={search}
-                                notes={notes}
-                                onDelete={deleteNote}
-                                onEdit={setEditing}
-                                onShare={shareNote}
-                            />
+                            <NotesGrid tab={tab} search={search} notes={notes} onDelete={deleteNote} onEdit={setEditing} onShare={shareNote} />
                         </section>
                     </div>
                 } />
 
                 <Route path="/:id" element={
-                    <DetailPage
-                        notes={notes}
-                        loading={loading}
-                        onDelete={deleteNote}
-                        onEdit={setEditing}
-                        onShare={shareNote}
-                        onPin={togglePin}
-                        onPdf={downloadPdf}
-                    />
+                    <DetailPage notes={notes} loading={loading} onDelete={deleteNote} onEdit={setEditing} onShare={shareNote} onPin={togglePin} onPdf={downloadPdf} />
                 } />
             </Routes>
         </main>

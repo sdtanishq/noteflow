@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { AuthIcon, AuthLayout, authSubtitle, authTitle, footerLink, footerRow, submitButton } from "./AuthShared";
+import { AuthIcon, AuthLayout, AuthMessage, authSubtitle, authTitle, footerLink, footerRow, submitButton } from "./AuthShared";
 
 export default function Otp({ email, entryMode, onBack, onVerify, onResend, error }) {
 
@@ -58,6 +58,8 @@ export default function Otp({ email, entryMode, onBack, onVerify, onResend, erro
                 </strong>
             </div>
 
+            <AuthMessage error={error} />
+
             <div className="mt-5 grid grid-cols-6 gap-2 sm:mt-6 sm:gap-3">
                 {otp.map((digit, index) => (
                     <input
@@ -78,8 +80,6 @@ export default function Otp({ email, entryMode, onBack, onVerify, onResend, erro
             <button type="submit" className={`${submitButton} mt-5`}>
                 Verify &amp; Continue
             </button>
-
-            {error && <p role="alert" className="mt-3 text-center text-sm text-red-700 dark:text-red-400">{error}</p>}
 
             <p className={`${footerRow} mt-4 flex-wrap sm:mt-5`}>
                 {resent ? "A new code was sent." : "Didn't receive the code?"}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AuthIcon, AuthLayout, authSubtitle, authTitle, footerLink, footerRow, inputField, inputWrapper, submitButton } from "./AuthShared";
+import { AuthIcon, AuthLayout, AuthMessage, authSubtitle, authTitle, footerLink, footerRow, inputField, inputWrapper, submitButton } from "./AuthShared";
 
 export default function SignUp({ name, setName, email, setEmail, password, setPassword, onSubmit, onSwitch, error }) {
 
@@ -17,11 +17,13 @@ export default function SignUp({ name, setName, email, setEmail, password, setPa
                 <p className={authSubtitle}>Fill in your details to get started.</p>
             </div>
 
+            <AuthMessage error={error} />
+
             <div className="mt-4 grid grid-cols-1 gap-3 sm:mt-5 sm:gap-4">
                 <label className={inputWrapper}>
                     <span className="sr-only">Full name</span>
                     <AuthIcon name="user" size={20} />
-                    <input className={inputField} type="text" name="name" placeholder="Full name" autoComplete="name" value={name} onChange={event => setName(event.target.value)} required />
+                    <input className={inputField} type="text" name="name" placeholder="Full name" autoComplete="name" minLength={3} maxLength={20} value={name} onChange={event => setName(event.target.value)} required />
                 </label>
 
                 <label className={inputWrapper}>
@@ -33,7 +35,7 @@ export default function SignUp({ name, setName, email, setEmail, password, setPa
                 <label className={inputWrapper}>
                     <span className="sr-only">Password</span>
                     <AuthIcon name="lock" size={20} />
-                    <input className={inputField} type={showPassword ? "text" : "password"} name="password" placeholder="Password" autoComplete="new-password" minLength={6} value={password} onChange={event => setPassword(event.target.value)} required />
+                    <input className={inputField} type={showPassword ? "text" : "password"} name="password" placeholder="Password" autoComplete="new-password" minLength={8} maxLength={64} value={password} onChange={event => setPassword(event.target.value)} required />
                     <button
                         type="button"
                         onClick={() => setShowPassword(prev => !prev)}
@@ -44,14 +46,12 @@ export default function SignUp({ name, setName, email, setEmail, password, setPa
                     </button>
                 </label>
 
-                <button type="submit" className={`${submitButton} mt-1`}>
+                <button type="submit" className={submitButton}>
                     Create Account
                 </button>
             </div>
 
-            {error && <p role="alert" className="mt-3 text-center text-sm text-red-700">{error}</p>}
-
-            <p className={`${footerRow} mt-4 sm:mt-5`}>
+            <p className={`${footerRow} mt-5 sm:mt-6`}>
                 Already have an account?
                 <button type="button" onClick={onSwitch} className={footerLink}>Log in</button>
             </p>
