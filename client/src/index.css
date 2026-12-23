@@ -57,3 +57,10 @@ body {
   background-color: var(--page);
   color: var(--ink);
 }
+
+/* Stops the browser's blue autofill color from showing over the dark fields */
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--field) inset;
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+}

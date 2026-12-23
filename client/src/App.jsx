@@ -11,6 +11,8 @@ import NotesGrid from "./sections/NotesGrid"
 import NoteDetail from "./components/NoteDetail"
 import NoteDialog from "./components/NoteDialog"
 import SharedNote from "./components/SharedNote"
+import ResetPassword from "./auth/ResetPassword"
+
 
 const formatNote = note => {
     const created = new Date(note.createdAt);
@@ -71,7 +73,8 @@ const App = () => {
 
     // Load the user, then every page of notes (50 at a time)
     useEffect(() => {
-        if (pathname === "/login" || pathname.startsWith("/shared/")) return;
+        if (pathname === "/login" || pathname.startsWith("/shared/") || pathname.startsWith("/reset-password/")) return;
+        if (pathname.startsWith("/reset-password/")) return <Routes><Route path="/reset-password/:token" element={<ResetPassword />} /></Routes>;
 
         api.get("/api/auth/check-auth")
             .then(res => setUser(res.data.user))
@@ -224,13 +227,9 @@ const App = () => {
 
     if (pathname === "/login") return <Authentication />;
 
-    if (pathname.startsWith("/shared/")) {
-        return (
-            <Routes>
-                <Route path="/shared/:token" element={<SharedNote />} />
-            </Routes>
-        );
-    }
+    if (pathname.startsWith("/shared/")) return <Routes><Route path="/shared/:token" element={<SharedNote />} /></Routes>;
+    
+    if (pathname.startsWith("/reset-password/")) return <Routes><Route path="/reset-password/:token" element={<ResetPassword />} /></Routes>;
 
     return (
         <main className="min-h-screen pb-20 sm:pb-0 select-none">

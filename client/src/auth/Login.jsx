@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { AuthIcon, AuthLayout, authSubtitle, authTitle, footerLink, footerRow, inputField, inputWrapper, submitButton } from "./AuthShared";
+import { AuthIcon, AuthLayout, AuthMessage, authSubtitle, authTitle, footerLink, footerRow, inputField, inputWrapper, submitButton } from "./AuthShared";
 
-export default function Login({ email, setEmail, password, setPassword, onSubmit, onSwitch, error }) {
+export default function Login({ email, setEmail, password, setPassword, onSubmit, onSwitch, onForgot, notice, error }) {
 
     const [showPassword, setShowPassword] = useState(false);
 
@@ -16,6 +16,8 @@ export default function Login({ email, setEmail, password, setPassword, onSubmit
                 <h2 className={authTitle}>Log in to your account</h2>
                 <p className={authSubtitle}>Enter your email and password to continue.</p>
             </div>
+
+            <AuthMessage error={error} notice={notice} />
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:mt-5 sm:gap-4">
                 <label className={inputWrapper}>
@@ -38,14 +40,18 @@ export default function Login({ email, setEmail, password, setPassword, onSubmit
                     </button>
                 </label>
 
-                <button type="submit" className={`${submitButton} mt-1`}>
+                <div className="text-right">
+                    <button type="button" onClick={onForgot} className="text-sm font-medium text-muted transition hover:text-brand">
+                        Forgot password?
+                    </button>
+                </div>
+
+                <button type="submit" className={submitButton}>
                     Log In
                 </button>
             </div>
 
-            {error && <p role="alert" className="mt-3 text-center text-sm text-red-700">{error}</p>}
-
-            <p className={`${footerRow} mt-4 sm:mt-5`}>
+            <p className={`${footerRow} mt-5 sm:mt-6`}>
                 Don't have an account?
                 <button type="button" onClick={onSwitch} className={footerLink}>Sign up</button>
             </p>
