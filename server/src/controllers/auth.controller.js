@@ -1,8 +1,10 @@
 const userModel = require("../models/user.model");
 const bcrypt = require('bcrypt');
+const crypto = require('crypto');
 const sendOtp = require("../utils/sendOtp");
 const setAuthCookie = require("../utils/setAuthCookie");
-const { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema } = require("../validators/auth.validator");
+const sendResetEmail = require("../utils/sendResetEmail");
+const { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema, forgotPasswordSchema, resetPasswordSchema } = require("../validators/auth.validator");
 
 const register = async (req, res) => {
     try {
@@ -216,4 +218,88 @@ const resendOtp = async (req, res) => {
     }
 }
 
-module.exports = { register, login, verifyOtp, getCurrentUser, logout, resendOtp };
+// Only a hash of the token is stored, so a leaked database can't be used to reset passwords
+const hashToken = token => crypto.createHash('sha256').update(token).digest('hex');
+
+const forgotPassword = async (req, res) => {
+    try {
+        const result = forgotPasswordSchema.safeParse(req.body);
+        if (!result.success) {
+            return res.status(400).json({
+                message: result.error.issues[0].message
+            });
+        }
+
+        const { email } = result.data;
+        const genericResponse = { message: 'Reset link sent' };
+
+        const user = await userModel.findOne({ email });
+        if (!user || !user.isVerified) {
+            return res.status(200).json(genericResponse);
+        }
+
+        const token = crypto.randomBytes(32).toString('hex');
+        user.resetToken = hashToken(token);
+        user.resetTokenExpires = Date.now() + 15 * 60 * 1000;
+        await user.save();
+
+        // A failed email is only logged, so the reply never shows which emails have accounts
+        try {
+            await sendResetEmail(user.email, `${process.env.CLIENT_URL}/reset-password/${token}`);
+        } catch (err) {
+            console.error('Reset email failed:', err);
+        }
+
+        res.status(200).json(genericResponse);
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+const resetPassword = async (req, res) => {
+    try {
+        const result = resetPasswordSchema.safeParse(req.body);
+        if (!result.success) {
+            return res.status(400).json({
+                message: result.error.issues[0].message
+            });
+        }
+
+        const { token, password } = result.data;
+
+        const user = await userModel.findOne({
+            resetToken: hashToken(token),
+            resetTokenExpires: { $gt: Date.now() }
+        });
+
+        if (!user) {
+            return res.status(400).json({
+                message: 'Invalid or expired link'
+            });
+        }
+
+        user.password = await bcrypt.hash(password, 10);
+        user.resetToken = undefined;
+        user.resetTokenExpires = undefined;
+        user.otp = undefined;
+        user.otpExpires = undefined;
+        user.otpAttempts = 0;
+        await user.save();
+
+        res.status(200).json({
+            message: 'Password updated successfully'
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+module.exports = { register, login, verifyOtp, getCurrentUser, logout, resendOtp, forgotPassword, resetPassword };
