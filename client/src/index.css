@@ -17,6 +17,7 @@
   --tint: #f5d5d5;
   --soft-line: #f3dcdc;
   --brand: #7e0707;
+  --selection: rgba(126, 7, 7, 0.2);
 }
 
 .dark {
@@ -33,6 +34,7 @@
   --tint: #43262b;
   --soft-line: #4d2c31;
   --brand: #f28b8b;
+  --selection: rgba(242, 139, 139, 0.35);
 }
 
 @theme inline {
@@ -63,4 +65,9 @@ input:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 1000px var(--field) inset;
   -webkit-text-fill-color: var(--ink);
   caret-color: var(--ink);
+}
+
+::selection {
+  background-color: var(--selection);
+  color: var(--ink);
 }

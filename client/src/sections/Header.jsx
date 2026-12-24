@@ -51,9 +51,9 @@ const Header = ({ tab, setTab, user, onLogout, onCreate }) => {
                 </button>
 
                 <button type="button" onClick={onLogout} aria-label="Log out" className="flex items-center gap-2.5 sm:rounded-lg sm:bg-soft sm:px-3 sm:py-2 sm:shadow-sm sm:transition-colors sm:hover:bg-soft-hover cursor-pointer">
-                    <div className="grid size-7 shrink-0 place-items-center rounded-full bg-[#7e0707] text-[11px] font-semibold leading-none text-white">
-                        {initials}
-                    </div>
+                    {user?.avatarUrl
+                        ? <img src={user.avatarUrl} alt="" className="size-7 shrink-0 rounded-full object-cover" draggable="false" />
+                        : <div className="grid size-7 shrink-0 place-items-center rounded-full bg-[#7e0707] text-[11px] font-semibold leading-none text-white">{initials}</div>}
 
                     <span className="hidden text-sm font-medium tracking-wide text-ink sm:block">{name}</span>
                 </button>
