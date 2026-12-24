@@ -32,6 +32,17 @@ const userSchema = new mongoose.Schema({
     },
     resetTokenExpires: {
         type: Date
+    },
+    resetTokenExpires: {
+        type: Date
+    },
+    avatarUrl: {
+        type: String,
+        default: ''
+    },
+    avatarFileId: {
+        type: String,
+        default: ''
     }
 }, { timestamps: true });
 

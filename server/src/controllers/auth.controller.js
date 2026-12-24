@@ -5,6 +5,8 @@ const sendOtp = require("../utils/sendOtp");
 const setAuthCookie = require("../utils/setAuthCookie");
 const sendResetEmail = require("../utils/sendResetEmail");
 const { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema, forgotPasswordSchema, resetPasswordSchema } = require("../validators/auth.validator");
+const processAvatar = require("../utils/processAvatar");
+const { uploadToImageKit, deleteFromImageKit } = require("../utils/imagekit");
 
 const register = async (req, res) => {
     try {
@@ -146,7 +148,7 @@ const verifyOtp = async (req, res) => {
 
 const getCurrentUser = async (req, res) => {
     try {
-        const user = await userModel.findById(req.userId).select('name email');
+        const user = await userModel.findById(req.userId).select('name email avatarUrl');
 
         if (!user) {
             return res.status(404).json({
@@ -158,7 +160,8 @@ const getCurrentUser = async (req, res) => {
             user: {
                 id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                avatarUrl: user.avatarUrl
             }
         });
     } catch (err) {
@@ -302,4 +305,60 @@ const resetPassword = async (req, res) => {
     }
 }
 
-module.exports = { register, login, verifyOtp, getCurrentUser, logout, resendOtp, forgotPassword, resetPassword };
+const updateAvatar = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                message: 'Please choose an image'
+            });
+        }
+
+        const user = await userModel.findById(req.userId);
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found'
+            });
+        }
+
+        let processed;
+        try {
+            processed = await processAvatar(req.file.buffer);
+        } catch (err) {
+            return res.status(400).json({
+                message: 'Invalid image file'
+            });
+        }
+
+        const uploaded = await uploadToImageKit(
+            processed.buffer,
+            `avatar-${user._id}-${Date.now()}.${processed.extension}`
+        );
+
+        const oldFileId = user.avatarFileId;
+        user.avatarUrl = uploaded.url;
+        user.avatarFileId = uploaded.fileId;
+        await user.save();
+
+        // The old photo is removed so storage doesn't fill up
+        if (oldFileId) {
+            try {
+                await deleteFromImageKit(oldFileId);
+            } catch (err) {
+                console.error('ImageKit delete failed:', err);
+            }
+        }
+
+        res.status(200).json({
+            message: 'Profile photo updated',
+            avatarUrl: user.avatarUrl
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+module.exports = { register, login, verifyOtp, getCurrentUser, logout, resendOtp, forgotPassword, resetPassword, updateAvatar };
