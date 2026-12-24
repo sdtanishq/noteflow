@@ -361,4 +361,34 @@ const updateAvatar = async (req, res) => {
     }
 }
 
-module.exports = { register, login, verifyOtp, getCurrentUser, logout, resendOtp, forgotPassword, resetPassword, updateAvatar };
+// Checks the sign-up details without creating an account or sending a code
+const checkSignup = async (req, res) => {
+    try {
+        const result = registerSchema.safeParse(req.body);
+        if (!result.success) {
+            return res.status(400).json({
+                message: result.error.issues[0].message
+            });
+        }
+
+        const existingUser = await userModel.findOne({ email: result.data.email });
+
+        if (existingUser && existingUser.isVerified) {
+            return res.status(409).json({
+                message: 'Email already registered'
+            });
+        }
+
+        res.status(200).json({
+            message: 'Details look good'
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+}
+
+module.exports = { register, login, verifyOtp, getCurrentUser, logout, resendOtp, forgotPassword, resetPassword, updateAvatar, checkSignup };

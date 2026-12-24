@@ -32,22 +32,23 @@ export default function Authentication() {
     const showError = err => setError(err.response?.data?.message || "Something went wrong");
 
     // Sign up only moves to the photo step. The code is sent after it.
+    // Sign up checks the details first, so mistakes show on the sign-up page. The code is sent after the photo step.
     const handleSubmit = async event => {
         event.preventDefault();
-
-        if (mode === "signup") {
-            setEntryMode("signup");
-            return setMode("photo");
-        }
-
         if (loading) return;
         setError("");
         setLoading(true);
 
         try {
-            await api.post("/api/auth/login", { email, password });
-            setEntryMode("login");
-            setMode("otp");
+            if (mode === "signup") {
+                await api.post("/api/auth/check-signup", { name, email, password });
+                setEntryMode("signup");
+                setMode("photo");
+            } else {
+                await api.post("/api/auth/login", { email, password });
+                setEntryMode("login");
+                setMode("otp");
+            }
         } catch (err) {
             showError(err);
         } finally {
@@ -137,13 +138,18 @@ export default function Authentication() {
         }
     }
 
-    if (mode === "signup") return <SignUp name={name} setName={setName} email={email} setEmail={setEmail} password={password} setPassword={setPassword} onSubmit={handleSubmit} onSwitch={switchMode} error={error} />
+    const renderPage = () => {
+        if (mode === "signup") return <SignUp name={name} setName={setName} email={email} setEmail={setEmail} password={password} setPassword={setPassword} onSubmit={handleSubmit} onSwitch={switchMode} error={error} />
 
-    if (mode === "photo") return <ProfilePhoto preview={preview} onPick={pickPhoto} onRemove={removePhoto} onContinue={sendSignupCode} onSkip={() => { removePhoto(); sendSignupCode(); }} onBack={() => { setError(""); setMode("signup"); }} loading={loading} error={error} />
+        if (mode === "photo") return <ProfilePhoto preview={preview} onPick={pickPhoto} onRemove={removePhoto} onContinue={sendSignupCode} onSkip={() => { removePhoto(); sendSignupCode(); }} onBack={() => { setError(""); setMode("signup"); }} loading={loading} error={error} />
 
-    if (mode === "otp") return <Otp email={email} entryMode={entryMode} onBack={() => { setError(""); setMode(entryMode); }} onVerify={verifyOtp} onResend={resendOtp} error={error} />
+        if (mode === "otp") return <Otp email={email} entryMode={entryMode} onBack={() => { setError(""); setMode(entryMode); }} onVerify={verifyOtp} onResend={resendOtp} error={error} />
 
-    if (mode === "forgot") return <ForgotPassword email={email} setEmail={setEmail} onSubmit={handleForgot} onBack={() => { setError(""); setMode("login"); }} error={error} sent={sent} loading={loading} />
+        if (mode === "forgot") return <ForgotPassword email={email} setEmail={setEmail} onSubmit={handleForgot} onBack={() => { setError(""); setMode("login"); }} error={error} sent={sent} loading={loading} />
 
-    return <Login email={email} setEmail={setEmail} password={password} setPassword={setPassword} onSubmit={handleSubmit} onSwitch={switchMode} onForgot={() => { setError(""); setSent(false); setMode("forgot"); }} notice={notice} error={error} />
+        return <Login email={email} setEmail={setEmail} password={password} setPassword={setPassword} onSubmit={handleSubmit} onSwitch={switchMode} onForgot={() => { setError(""); setSent(false); setMode("forgot"); }} notice={notice} error={error} />
+    }
+
+    // Typing in any box hides the error message
+    return <div onInput={() => setError("")}>{renderPage()}</div>
 }
