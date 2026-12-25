@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { AuthIcon, AuthLayout, AuthMessage, authSubtitle, authTitle, footerLink, footerRow, submitButton } from "./AuthShared";
 
-export default function Otp({ email, entryMode, onBack, onVerify, onResend, error }) {
+export default function Otp({ email, entryMode, onBack, onVerify, onResend, error, backLabel }) {
 
     const [resent, setResent] = useState(false);
     const [otp, setOtp] = useState(Array(6).fill(""));
@@ -87,7 +87,7 @@ export default function Otp({ email, entryMode, onBack, onVerify, onResend, erro
             </p>
 
             <button type="button" className="mx-auto mt-3 block border-0 bg-transparent px-2 py-1 text-[13px] text-muted hover:text-brand" onClick={onBack}>
-                Back to {entryMode === "login" ? "log in" : "sign up"}
+                {backLabel || `Back to ${entryMode === "login" ? "log in" : "sign up"}`}
             </button>
         </AuthLayout>
     )

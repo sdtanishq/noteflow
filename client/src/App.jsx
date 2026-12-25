@@ -14,6 +14,7 @@ import NoteDetail from "./components/NoteDetail"
 import NoteDialog from "./components/NoteDialog"
 import SharedNote from "./components/SharedNote"
 import Message from "./components/Message"
+import Profile from "./auth/Profile"
 
 const DetailPage = ({ notes, loading, onDelete, onEdit, onShare, onPin, onPdf }) => {
     const { id } = useParams();
@@ -48,6 +49,7 @@ const App = () => {
     const [createOpen, setCreateOpen] = useState(false);
     const [editing, setEditing] = useState(null);
     const [message, setMessage] = useState("");
+    const [notice, setNotice] = useState("");
 
     // 401 means logged out, so go to login. Anything else shows a message.
     const handleError = (err, fallback) => {
@@ -66,7 +68,7 @@ const App = () => {
 
     // Load the user, then every page of notes (50 at a time)
     useEffect(() => {
-        if (pathname === "/login" || pathname.startsWith("/shared/") || pathname.startsWith("/reset-password/")) return;
+        if (pathname === "/login" || pathname.startsWith("/shared/") || pathname.startsWith("/reset-password/") || pathname.startsWith("/profile/")) return;
 
         api.get("/api/auth/check-auth")
             .then(res => setUser(res.data.user))
@@ -93,12 +95,12 @@ const App = () => {
         loadNotes();
     }, []);
 
-    // Hide the message after 3 seconds
+    // Hide the message after 4 seconds
     useEffect(() => {
-        if (!message) return;
-        const timer = setTimeout(() => setMessage(""), 3000);
+        if (!message && !notice) return;
+        const timer = setTimeout(() => { setMessage(""); setNotice(""); }, 4000);
         return () => clearTimeout(timer);
-    }, [message]);
+    }, [message, notice]);
 
     const addNote = note => setNotes(prev => [formatNote(note), ...prev]);
 
@@ -176,16 +178,32 @@ const App = () => {
         }, "Could not log out");
     }
 
+    const profileLink = async () => {
+        const ok = await confirm({
+            title: "Update your profile?",
+            message: "For your security, we'll email you a link. It works once and expires in 15 minutes.",
+            confirmText: "Send link",
+            icon: "edit"
+        });
+        if (!ok) return;
+
+        run(async () => {
+            const res = await api.post("/api/auth/profile/link");
+            setNotice(`Link sent to ${res.data.email}`);
+        }, "Could not send the link");
+    }
+
     if (pathname === "/login") return <Authentication />;
     if (pathname.startsWith("/shared/")) return <Routes><Route path="/shared/:token" element={<SharedNote />} /></Routes>;
     if (pathname.startsWith("/reset-password/")) return <Routes><Route path="/reset-password/:token" element={<ResetPassword />} /></Routes>;
+    if (pathname.startsWith("/profile/")) return <Routes><Route path="/profile/:token" element={<Profile />} /></Routes>;
 
     return (
         <main className="min-h-screen pb-20 sm:pb-0 select-none">
-            <Header tab={tab} setTab={setTab} user={user} onLogout={logout} onCreate={() => setCreateOpen(true)} />
+            <Header tab={tab} setTab={setTab} user={user} onLogout={logout} onCreate={() => setCreateOpen(true)} onProfile={profileLink} />
 
             <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 mx-auto w-[min(420px,calc(100%-32px))] rounded-[10px] bg-card sm:bottom-6">
-                <Message error={message} />
+                <Message error={message} notice={notice} />
             </div>
 
             <NoteDialog open={createOpen || editing !== null} note={editing} onClose={closeForm} onCreated={addNote} onUpdated={updateNote} />
