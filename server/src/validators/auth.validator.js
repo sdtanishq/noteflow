@@ -48,4 +48,15 @@ const resetPasswordSchema = z.object({
     password: registerSchema.shape.password
 });
 
-module.exports = { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema, forgotPasswordSchema, resetPasswordSchema }
+const profileSchema = z.object({
+    name: registerSchema.shape.name,
+    email: emailSchema,
+    password: z.string().default(''),
+    removeImage: z.stringbool().default(false)
+});
+
+const profileOtpSchema = z.object({
+    otp: verifyOtpSchema.shape.otp
+});
+
+module.exports = { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema, forgotPasswordSchema, resetPasswordSchema, profileSchema, profileOtpSchema }

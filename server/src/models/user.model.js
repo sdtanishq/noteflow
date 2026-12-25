@@ -33,9 +33,6 @@ const userSchema = new mongoose.Schema({
     resetTokenExpires: {
         type: Date
     },
-    resetTokenExpires: {
-        type: Date
-    },
     avatarUrl: {
         type: String,
         default: ''
@@ -43,6 +40,27 @@ const userSchema = new mongoose.Schema({
     avatarFileId: {
         type: String,
         default: ''
+    },
+    profileToken: {
+        type: String
+    },
+    profileTokenExpires: {
+        type: Date
+    },
+    pendingEmail: {
+        type: String
+    },
+    pendingPassword: {
+        type: String
+    },
+    profileOtp: {
+        type: String
+    },
+    profileOtpExpires: {
+        type: Date
+    },
+    profileOtpAttempts: {
+        type: Number, default: 0
     }
 }, { timestamps: true });
 

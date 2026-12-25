@@ -12,12 +12,13 @@ const emailHtml = otp => `
   </div>
 </div>`;
 
-const sendOtp = async user => {
+// prefix "otp" is the login code. prefix "profileOtp" is the update profile code.
+const sendOtp = async (user, { prefix = 'otp', to = user.email } = {}) => {
     const otp = crypto.randomInt(100000, 1000000).toString();
 
-    user.otp = await bcrypt.hash(otp, 10);
-    user.otpExpires = Date.now() + 5 * 60 * 1000;
-    user.otpAttempts = 0;
+    user[prefix] = await bcrypt.hash(otp, 10);
+    user[`${prefix}Expires`] = Date.now() + 5 * 60 * 1000;
+    user[`${prefix}Attempts`] = 0;
     await user.save();
 
     if (process.env.NODE_ENV !== 'production') {
@@ -33,7 +34,7 @@ const sendOtp = async user => {
         },
         body: JSON.stringify({
             sender: { name: 'Noteflow', email: process.env.EMAIL_FROM },
-            to: [{ email: user.email }],
+            to: [{ email: to }],
             subject: `${otp} is your Noteflow code`,
             htmlContent: emailHtml(otp),
             textContent: `Your Noteflow code is ${otp}. It expires in 5 minutes.`
