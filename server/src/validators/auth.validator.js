@@ -48,15 +48,14 @@ const resetPasswordSchema = z.object({
     password: registerSchema.shape.password
 });
 
-const profileSchema = z.object({
+const saveProfileSchema = z.object({
     name: registerSchema.shape.name,
-    email: emailSchema,
-    password: z.string().default(''),
     removeImage: z.stringbool().default(false)
 });
 
-const profileOtpSchema = z.object({
-    otp: verifyOtpSchema.shape.otp
+const changeEmailSchema = z.object({
+    token: z.string().regex(/^[a-f0-9]{64}$/, 'Invalid or expired link'),
+    email: emailSchema
 });
 
-module.exports = { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema, forgotPasswordSchema, resetPasswordSchema, profileSchema, profileOtpSchema }
+module.exports = { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema, forgotPasswordSchema, resetPasswordSchema, saveProfileSchema, changeEmailSchema }
