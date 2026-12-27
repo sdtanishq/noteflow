@@ -24,6 +24,7 @@
     "@google/genai": "^3.7.0",
     "@imagekit/nodejs": "^7.15.0",
     "bcrypt": "^6.0.0",
+    "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
