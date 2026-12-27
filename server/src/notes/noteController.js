@@ -43,12 +43,14 @@ const getNotes = async (req, res) => {
     const { page, limit } = req.data;
     const filter = { user: req.userId };
 
-    const notes = await Note.find(filter)
-        .sort({ isPinned: -1, pinnedAt: 1, createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean();
-    const total = await Note.countDocuments(filter);
+    const [notes, total] = await Promise.all([
+        Note.find(filter)
+            .sort({ isPinned: -1, pinnedAt: 1, createdAt: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean(),
+        Note.countDocuments(filter)
+    ]);
 
     res.json({ notes, page, total, hasMore: page * limit < total });
 };

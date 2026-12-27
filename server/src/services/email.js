@@ -32,7 +32,7 @@ const sendOtpEmail = (to, otp) => {
     return send({
         to,
         subject: `${otp} is your noteflow code`,
-        html: otpHtml(otp, process.env.noteflow_LOGO_URL),
+        html: otpHtml(otp, process.env.NOTEFLOW_LOGO_URL),
         text: `Your noteflow code is ${otp}. It expires in 5 minutes.`
     });
 };
@@ -55,7 +55,7 @@ const sendChangeEmailLink = (to, link) => {
     return send({
         to,
         subject: 'Change your noteflow email',
-        html: changeEmailHtml(link, process.env.noteflow_LOGO_URL),
+        html: changeEmailHtml(link, process.env.NOTEFLOW_LOGO_URL),
         text: `Change your noteflow email: ${link} (works once, for 15 minutes)`
     });
 };

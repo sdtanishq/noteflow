@@ -13,7 +13,7 @@ const noteSchema = new mongoose.Schema({
     pinnedAt: { type: Date, default: null }
 }, { timestamps: true });
 
-noteSchema.index({ user: 1, createdAt: -1 });
+noteSchema.index({ user: 1, isPinned: -1, pinnedAt: 1, createdAt: -1 });
 
 // Unique only for shared notes, since unshared ones all have null
 noteSchema.index(
