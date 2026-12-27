@@ -17,7 +17,7 @@ const NotePage = ({ notes, loading, onPin, onPdf, onEdit, onShare, onDelete }) =
     const { id } = useParams()
     const note = notes.find(item => item._id === id)
 
-    if (loading) return <p className="p-10 text-center text-faint">Loading...</p>
+    if (!note && loading) return <p className="p-10 text-center text-faint">Loading...</p>
     if (!note) return <Message error="Note not found." className="mx-auto mt-10 w-[min(420px,calc(100%-32px))]" />
 
     return (
@@ -26,7 +26,7 @@ const NotePage = ({ notes, loading, onPin, onPdf, onEdit, onShare, onDelete }) =
                 <Icon name="back" size={18} /> Back to notes
             </Link>
 
-            <div className="rounded-2xl border border-soft-line bg-[#fdf8f8] p-3.5 shadow-[0_14px_40px_rgba(126,7,7,0.07)] sm:rounded-[22px] sm:p-7 dark:bg-card">
+            <div key={note.updatedAt} className="rounded-2xl border border-soft-line bg-[#fdf8f8] p-3.5 shadow-[0_14px_40px_rgba(126,7,7,0.07)] sm:rounded-[22px] sm:p-7 dark:bg-card">
                 <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="inline-flex items-center gap-1.5 self-start rounded-full border border-soft-line bg-soft px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-brand">
                         <Icon name={note.type === "Image" ? "image" : "text"} size={14} />
@@ -34,7 +34,7 @@ const NotePage = ({ notes, loading, onPin, onPdf, onEdit, onShare, onDelete }) =
                     </div>
 
                     <div className="flex w-full items-center gap-2 sm:w-auto">
-                        <ActionButton icon="pin" text={note.isPinned ? "Unpin" : "Pin"} onClick={() => onPin(note)} aria-label={note.isPinned ? "Unpin note" : "Pin note"} />
+                        <ActionButton icon={note.isPinned ? "pinOff" : "pin"} text={note.isPinned ? "Unpin" : "Pin"} onClick={() => onPin(note)} aria-label={note.isPinned ? "Unpin note" : "Pin note"} />
                         <ActionButton icon="download" text="PDF" onClick={() => onPdf(note)} aria-label="Download PDF" />
                         <ActionButton icon="edit" text="Edit" onClick={() => onEdit(note)} aria-label="Edit note" />
                         <ActionButton icon="share" text="Share" onClick={() => onShare(note)} aria-label="Share note" />

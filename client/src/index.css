@@ -11,12 +11,12 @@
   --ink: #111633;
   --muted: #687796;
   --faint: #8090aa;
-  --line: #e6eef5;
+  --brand: #7e0707;
   --soft: #fbf1f1;
   --soft-hover: #f7e3e3;
   --tint: #f5d5d5;
+  --line: #e6eef5;
   --soft-line: #f3dcdc;
-  --brand: #7e0707;
   --selection: rgba(126, 7, 7, 0.2);
 }
 
@@ -28,35 +28,39 @@
   --ink: #f2edf0;
   --muted: #a8a1ad;
   --faint: #8c8593;
-  --line: #2f2b38;
+  --brand: #f28b8b;
   --soft: #2b1a1e;
   --soft-hover: #382127;
   --tint: #43262b;
+  --line: #2f2b38;
   --soft-line: #4d2c31;
-  --brand: #f28b8b;
   --selection: rgba(242, 139, 139, 0.35);
 }
 
 @theme inline {
   --font-brand: "Fredoka Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", sans-serif;
-
   --color-page: var(--page);
   --color-card: var(--card);
   --color-field: var(--field);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
-  --color-line: var(--line);
+  --color-brand: var(--brand);
   --color-soft: var(--soft);
   --color-soft-hover: var(--soft-hover);
   --color-tint: var(--tint);
+  --color-line: var(--line);
   --color-soft-line: var(--soft-line);
-  --color-brand: var(--brand);
 }
 
 body {
   background-color: var(--page);
+  color: var(--ink);
+}
+
+::selection {
+  background-color: var(--selection);
   color: var(--ink);
 }
 
@@ -67,7 +71,54 @@ input:-webkit-autofill {
   caret-color: var(--ink);
 }
 
-::selection {
-  background-color: var(--selection);
-  color: var(--ink);
+@media (prefers-reduced-motion: no-preference) {
+  /* Sliding items must not create a sideways scrollbar */
+  #root,
+  main { overflow-x: clip; }
+
+  /* From the left */
+  main aside,
+  main > section > a,
+  main > section > div:first-child { animation: from-left 0.25s ease-out backwards; }
+
+  /* From the right */
+  main > section > form,
+  main > section > a + div,
+  #root > section > div { animation: from-right 0.25s ease-out backwards; }
+
+  /* Downwards */
+  main aside + section > div:first-child > *,
+  main article,
+  [aria-expanded] + div { animation: from-top 0.25s ease-out backwards; }
+
+  main article:nth-child(2) { animation-delay: 0.03s; }
+  main article:nth-child(3) { animation-delay: 0.06s; }
+  main article:nth-child(4) { animation-delay: 0.09s; }
+  main article:nth-child(5) { animation-delay: 0.12s; }
+  main article:nth-child(n + 6) { animation-delay: 0.15s; }
+
+  /* Upwards */
+  dialog[open],
+  main > .pointer-events-none > * { animation: from-bottom 0.25s ease-out backwards; }
+
+  /* The header only fades, so the mobile tab bar inside it stays put */
+  header { animation: fade 0.25s backwards; }
+
+  button svg,
+  a svg { transition: scale 0.15s; }
+  button:hover svg,
+  a:hover svg { scale: 1.15; }
+  button:active { scale: 0.96; }
+
+  p.p-10 { animation: fade 0.6s ease-in-out infinite alternate; }
+  form button:disabled svg { animation: spin 0.8s linear infinite; }
+  svg[viewBox="130 20 500 250"] { animation: float 4s ease-in-out infinite; }
 }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes from-left { from { opacity: 0; translate: -24px 0; } }
+@keyframes from-right { from { opacity: 0; translate: 24px 0; } }
+@keyframes from-top { from { opacity: 0; translate: 0 -12px; } }
+@keyframes from-bottom { from { opacity: 0; translate: 0 24px; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes float { 50% { translate: 0 -10px; } }

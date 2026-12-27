@@ -16,6 +16,9 @@ const matches = (note, tab, search) => {
     return inTab && text.includes(search.toLowerCase())
 }
 
+// ImageKit resizes the image when this is added to its address
+const thumbnail = url => url.includes("ik.imagekit.io") ? `${url}?tr=w-800` : url
+
 const CardButton = ({ icon, ...props }) => (
     <button type="button" className="relative z-10 grid h-6.75 w-6.75 place-items-center rounded-[7px] border border-line bg-field p-0 text-muted transition duration-200 hover:-translate-y-0.5 hover:border-soft-line hover:bg-soft hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" {...props}>
         <Icon name={icon} size={15} />
@@ -37,7 +40,7 @@ const NoteCard = ({ note, onDelete, onEdit, onShare }) => (
             </div>
         </div>
 
-        {note.image && <img src={note.image} alt="" className="mb-2 -mt-px h-29.5 w-full rounded-lg object-cover" draggable="false" />}
+        {note.image && <img src={thumbnail(note.image)} alt="" loading="lazy" decoding="async" className="mb-2 -mt-px h-29.5 w-full rounded-lg object-cover" draggable="false" />}
 
         <h3 className="my-px mb-1.5 truncate text-[15px] font-semibold leading-[1.2] text-ink">
             {/* The stretched link makes the whole card clickable */}
@@ -66,7 +69,7 @@ const NotesGrid = ({ notes, tab, search, ...actions }) => {
 
     return (
         <div className="overflow-y-auto h-full grid grid-flow-row-dense grid-cols-1 content-start items-stretch gap-2.75 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 pt-1 -mt-1">
-            {visible.map(note => <NoteCard key={note._id} note={note} {...actions} />)}
+            {visible.map(note => <NoteCard key={`${note._id}-${note.updatedAt}`} note={note} {...actions} />)}
             {!visible.length && <div className="p-25 text-center text-faint">No notes found</div>}
         </div>
     )
