@@ -1,55 +1,60 @@
 const LOGO_URL = 'https://noteflow-ts.vercel.app/noteflow.png';
 
-// The login code and change email messages share this light design
-const lightEmail = ({ title, intro, content, footer }) => `
-<div style="background:#fff0e9;padding:35px 15px;font-family:Arial,sans-serif;">
-  <div style="max-width:400px;margin:auto;background:#fffaf6;border-radius:22px;padding:28px;text-align:center;">
-    <img src="${LOGO_URL}" width="48" height="48" alt="noteflow" style="object-fit:contain;">
-    <h1 style="font:600 30px Fredoka,Arial;color:#382626;margin:30px 0 10px;">${title}</h1>
-    <p style="font-size:14px;line-height:1.7;color:#927d7d;margin-bottom:25px;">${intro}</p>
-    ${content}
-    <p style="font:500 16px Fredoka,Arial;color:#7e0707;margin:25px 0 5px;">Keep your ideas flowing. ✦</p>
-    <p style="font-size:11px;color:#a89591;">
+const layout = ({ title, content, footer }) => `
+<div style="background:#ffffff;padding:40px 16px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#1f2328;">
+  <div style="max-width:440px;margin:0 auto;text-align:center;">
+    <img src="${LOGO_URL}" width="48" height="48" alt="noteflow" style="display:block;margin:0 auto;object-fit:contain;">
+    <h1 style="margin:24px 0;font-size:24px;line-height:32px;font-weight:400;">${title}</h1>
+
+    <div style="border:1px solid #d1d9e0;border-radius:8px;padding:32px 24px;font-size:14px;line-height:24px;">
+      ${content}
+    </div>
+
+    <p style="margin:24px 0 0;font-size:12px;line-height:24px;color:#59636e;">
       ${footer}<br>
       © ${new Date().getFullYear()} noteflow
     </p>
   </div>
 </div>`;
 
-const otpHtml = otp => lightEmail({
-    title: 'Verify your email.',
-    intro: 'One little step before you get started. Enter your verification code below.',
-    content: `
-    <div style="background:#fce9e3;padding:20px;border-radius:14px;">
-      <p style="margin:0 0 10px;font-size:11px;letter-spacing:2px;color:#927d7d;">YOUR OTP CODE</p>
-      <div style="font:600 34px Fredoka,Arial;color:#7e0707;letter-spacing:9px;">${otp}</div>
-    </div>
-    <p style="font-size:12px;line-height:1.7;color:#927d7d;margin:22px 0;">
-      This code expires in <b style="color:#7e0707;">5 minutes</b>. Never share it with anyone.
-    </p>`,
-    footer: "Didn't request this code? Ignore this email."
-});
+const paragraph = text => `<p style="margin:0 0 24px;">${text}</p>`;
 
-const changeEmailHtml = link => lightEmail({
-    title: 'Change your email.',
-    intro: "A new email address? Let's make it official. Update your noteflow account securely.",
-    content: `
-    <a href="${link}" style="display:inline-block;background:#7e0707;color:white;text-decoration:none;padding:14px 30px;border-radius:12px;font:600 16px Fredoka,Arial;">Change Email →</a>
-    <p style="margin:25px 0 0;background:#fce9e3;padding:13px;border-radius:12px;font-size:12px;line-height:1.7;color:#876e6b;">
-      This link expires in <b style="color:#7e0707;">15 minutes</b> and works only once.
-    </p>`,
-    footer: "Didn't request this? Ignore this email."
-});
-
-const resetHtml = link => `
-<div style="background:#0f0f14;padding:40px 16px;font-family:Arial,sans-serif;">
-  <div style="max-width:400px;margin:auto;background:#1b1922;border:1px solid #2c2833;border-radius:16px;padding:32px 24px;text-align:center;">
-    <img src="${LOGO_URL}" width="48" height="48" alt="noteflow" style="object-fit:contain;background:#fffaf6;border-radius:50%;padding:8px;margin-bottom:20px;">
-    <h1 style="margin:0 0 8px;font-size:22px;color:#ffffff;">Reset your password</h1>
-    <p style="margin:0 0 24px;font-size:14px;color:#a4a1b0;">Click the button to choose a new password.</p>
-    <a href="${link}" style="display:inline-block;background:#7e0707;color:#ffffff;padding:12px 28px;border-radius:10px;font-size:15px;font-weight:700;text-decoration:none;">Reset password</a>
-    <p style="margin:24px 0 0;font-size:13px;color:#7d7a8a;">This link works for 15 minutes. If you didn't ask for this, ignore this email.</p>
-  </div>
+const button = (link, label) => `
+<div style="margin:0 0 24px;">
+  <a href="${link}" style="display:inline-block;background:#7e0707;color:#ffffff;padding:8px 24px;border-radius:6px;font-weight:600;text-decoration:none;">${label}</a>
 </div>`;
+
+const note = text => `<p style="margin:0;font-size:13px;color:#59636e;">${text}</p>`;
+
+// The left padding balances the letter spacing after the last digit, so the code stays centered
+const codeBox = code => `
+<div style="margin:0 0 24px;padding:16px 0 16px 8px;background:#f6f8fa;border-radius:8px;font:600 32px/40px Consolas,Menlo,monospace;letter-spacing:8px;">${code}</div>`;
+
+const otpHtml = otp => layout({
+  title: 'Verify your email',
+  content: `
+    ${paragraph('Enter this verification code to continue:')}
+    ${codeBox(otp)}
+    ${note('This code expires in <b>5 minutes</b>. Never share it with anyone.')}`,
+  footer: "Didn't request this code? You can safely ignore this email."
+});
+
+const changeEmailHtml = link => layout({
+  title: 'Change your noteflow email',
+  content: `
+    ${paragraph('Click the button below to choose a new email address.')}
+    ${button(link, 'Change email')}
+    ${note('This link expires in <b>15 minutes</b> and works only once.')}`,
+  footer: "Didn't request this? You can safely ignore this email."
+});
+
+const resetHtml = link => layout({
+  title: 'Reset your noteflow password',
+  content: `
+    ${paragraph('Click the button below to choose a new password.')}
+    ${button(link, 'Reset password')}
+    ${note('This link works for <b>15 minutes</b>.')}`,
+  footer: "Didn't ask for this? You can safely ignore this email."
+});
 
 module.exports = { otpHtml, changeEmailHtml, resetHtml };
