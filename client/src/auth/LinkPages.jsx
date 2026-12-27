@@ -1,12 +1,13 @@
 import { useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import api, { errorText } from "../api"
+import useMessage from "../components/useMessage"
 import AuthLayout from "./AuthLayout"
 import { AuthHeading, AuthMessage, Field, FieldList, PasswordToggle, SubmitButton } from "./AuthFields"
 
 const useLinkForm = () => {
     const navigate = useNavigate()
-    const [error, setError] = useState("")
+    const [error, setError] = useMessage()
     const [loading, setLoading] = useState(false)
 
     const save = async (url, body, notice) => {

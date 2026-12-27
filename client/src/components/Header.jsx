@@ -25,7 +25,7 @@ const ThemeButton = () => {
     )
 }
 
-const ProfileMenu = ({ user, onProfile, onLogout }) => {
+const ProfileMenu = ({ user, onProfile, onLogout, onDelete }) => {
     const [open, setOpen] = useState(false)
     const menuRef = useRef(null)
     const name = user?.name || ""
@@ -64,9 +64,8 @@ const ProfileMenu = ({ user, onProfile, onLogout }) => {
                     <button type="button" onClick={() => choose(onLogout)} className={menuItem}>
                         <Icon name="logout" size={18} /> Log out
                     </button>
-                    <button type="button" disabled className={menuItem}>
+                    <button type="button" onClick={() => choose(onDelete)} className={menuItem}>
                         <Icon name="trash" size={18} /> Delete Account
-                        <span className="ml-auto text-[11px] text-faint">Soon</span>
                     </button>
                 </div>
             )}
@@ -74,7 +73,7 @@ const ProfileMenu = ({ user, onProfile, onLogout }) => {
     )
 }
 
-const Header = ({ tab, setTab, user, onLogout, onCreate, onProfile }) => {
+const Header = ({ tab, setTab, user, onLogout, onCreate, onProfile, onDelete }) => {
     const isHome = useLocation().pathname === "/"
 
     return (
@@ -101,7 +100,7 @@ const Header = ({ tab, setTab, user, onLogout, onCreate, onProfile }) => {
                     <Icon name="plusCircle" />
                 </button>
                 <ThemeButton />
-                <ProfileMenu user={user} onProfile={onProfile} onLogout={onLogout} />
+                <ProfileMenu user={user} onProfile={onProfile} onLogout={onLogout} onDelete={onDelete} />
             </div>
         </header>
     )

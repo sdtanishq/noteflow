@@ -1,6 +1,7 @@
 import { useRef, useState } from "react"
 import api, { errorText } from "../api"
 import compressAvatar from "../compressAvatar"
+import useMessage from "./useMessage"
 import Icon from "./Icon"
 import Message from "./Message"
 import Modal from "./Modal"
@@ -14,8 +15,8 @@ const ProfileForm = ({ user, onClose, onSaved }) => {
     const [newImage, setNewImage] = useState(null)
     const [preview, setPreview] = useState("")
     const [removeImage, setRemoveImage] = useState(false)
-    const [error, setError] = useState("")
-    const [notice, setNotice] = useState("")
+    const [error, setError] = useMessage()
+    const [notice, setNotice] = useMessage()
     const [busy, setBusy] = useState("") // "save", "email" or "password"
 
     const shownPhoto = preview || (user.avatarUrl && !removeImage ? user.avatarUrl : "")

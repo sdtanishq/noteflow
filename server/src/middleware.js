@@ -1,7 +1,8 @@
+const User = require('./models/User');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
 
-const requireLogin = (req, res, next) => {
+const requireLogin = async (req, res, next) => {
     const { token } = req.cookies;
     if (!token) return res.status(401).json({ message: 'Unauthorized. Please login' });
 
@@ -9,6 +10,11 @@ const requireLogin = (req, res, next) => {
         req.userId = jwt.verify(token, process.env.JWT_SECRET).id;
     } catch {
         return res.status(401).json({ message: 'Invalid or expired token' });
+    }
+
+    // The account may have been deleted after this cookie was issued
+    if (!await User.exists({ _id: req.userId })) {
+        return res.status(401).json({ message: 'Unauthorized. Please login' });
     }
     next();
 };

@@ -57,4 +57,13 @@ const resetHtml = link => layout({
   footer: "Didn't ask for this? You can safely ignore this email."
 });
 
-module.exports = { otpHtml, changeEmailHtml, resetHtml };
+const deleteHtml = link => layout({
+  title: 'Delete your noteflow account',
+  content: `
+    ${paragraph('Click the button below to confirm. Nothing is deleted until you confirm on the next page.')}
+    ${button(link, 'Continue to delete')}
+    ${note('This link works for <b>15 minutes</b> and only once.')}`,
+  footer: "Didn't ask for this? Ignore this email and your account stays safe."
+});
+
+module.exports = { otpHtml, changeEmailHtml, resetHtml, deleteHtml };

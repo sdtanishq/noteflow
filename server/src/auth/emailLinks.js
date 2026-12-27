@@ -103,4 +103,4 @@ const changeEmail = async (req, res) => {
     res.json({ message: 'Email updated successfully' });
 };
 
-module.exports = { forgotPassword, resetPassword, sendEmailLink, changeEmail };
+module.exports = { createLinkToken, hashToken, forgotPassword, resetPassword, sendEmailLink, changeEmail };

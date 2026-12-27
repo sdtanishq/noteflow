@@ -2,9 +2,10 @@ import { useEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import api from "../api"
 import { useConfirm } from "../components/useConfirm"
+import useMessage from "../components/useMessage"
 
 // Pages that must not load account data
-const publicPages = ["/login", "/shared/", "/reset-password/", "/change-email/"]
+const publicPages = ["/login", "/shared/", "/reset-password/", "/change-email/", "/delete-account/"]
 
 const formatNote = note => {
     const created = new Date(note.createdAt)
@@ -35,8 +36,8 @@ const useNotes = () => {
     const [notes, setNotes] = useState([])
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
-    const [message, setMessage] = useState("")
-    const [notice, setNotice] = useState("")
+    const [message, setMessage] = useMessage()
+    const [notice, setNotice] = useMessage()
 
     const showError = (err, fallback) => {
         if (err.response?.status === 401) navigate("/login", { replace: true })
@@ -81,12 +82,6 @@ const useNotes = () => {
         // Load once on first mount, not on every page change
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
-
-    useEffect(() => {
-        if (!message && !notice) return
-        const timer = setTimeout(() => { setMessage(""); setNotice("") }, 4000)
-        return () => clearTimeout(timer)
-    }, [message, notice])
 
     const changeNote = (id, changes) =>
         setNotes(old => old.map(note => note._id === id ? { ...note, ...changes } : note))
@@ -153,12 +148,26 @@ const useNotes = () => {
         }, "Could not log out")
     }
 
+    const requestDelete = async () => {
+        const ok = await confirm({
+            title: "Delete your account?",
+            message: "Your notes, images and shared links will be permanently removed. We'll email you a link to confirm.",
+            confirmText: "Send link"
+        })
+        if (!ok) return
+
+        run(async () => {
+            const res = await api.post("/api/auth/delete-link")
+            setNotice(`Link sent to ${res.data.email}. It works for 15 minutes.`)
+        }, "Could not send the link")
+    }
+
     const saveProfile = saved => {
         setUser(old => ({ ...old, ...saved }))
         setNotice("Profile updated")
     }
 
-    return { notes, user, loading, message, notice, addNote, updateNote, deleteNote, shareNote, togglePin, downloadPdf, logout, saveProfile }
+    return { notes, user, loading, message, notice, addNote, updateNote, deleteNote, shareNote, togglePin, downloadPdf, logout, saveProfile, requestDelete }
 }
 
 export default useNotes

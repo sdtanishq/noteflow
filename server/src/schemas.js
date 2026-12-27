@@ -53,6 +53,7 @@ module.exports = {
     resetPassword: z.object({ token: linkToken, password }),
     saveProfile: z.object({ name, removeImage: z.stringbool().default(false) }),
     changeEmail: z.object({ token: linkToken, email }),
+    deleteAccount: z.object({ token: linkToken, email }),
 
     createNote: note,
     updateNote: note.extend({

@@ -2,6 +2,7 @@ const router = require('express').Router();
 const login = require('./auth/login');
 const account = require('./auth/account');
 const emailLinks = require('./auth/emailLinks');
+const deletion = require('./auth/deleteAccount');
 const notes = require('./notes/noteController');
 const actions = require('./notes/noteActions');
 const limits = require('./rateLimits');
@@ -23,6 +24,10 @@ router.post('/auth/forgot-password', limits.forgotPasswordLimiter, validate(sche
 router.post('/auth/reset-password', limits.resetPasswordLimiter, validate(schemas.resetPassword), emailLinks.resetPassword);
 router.post('/auth/email-link', requireLogin, limits.forgotPasswordLimiter, emailLinks.sendEmailLink);
 router.post('/auth/change-email', limits.resetPasswordLimiter, validate(schemas.changeEmail), emailLinks.changeEmail);
+
+router.post('/auth/delete-link', requireLogin, limits.forgotPasswordLimiter, deletion.sendLink);
+router.get('/auth/delete-account/:token', deletion.checkLink);
+router.post('/auth/delete-account', limits.resetPasswordLimiter, validate(schemas.deleteAccount), deletion.deleteAccount);
 
 router.post('/notes', requireLogin, uploadImage, validate(schemas.createNote), notes.createNote);
 router.get('/notes', requireLogin, validate(schemas.getNotes, 'query'), notes.getNotes);

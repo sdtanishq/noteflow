@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react"
+import { useId, useRef, useState } from "react"
 import api, { errorText } from "../api"
 import Icon from "../components/Icon"
 import Message from "../components/Message"
+import useMessage from "../components/useMessage"
 import ImageField from "./ImageField"
 
 const label = "text-[13px] font-semibold text-ink"
@@ -17,20 +18,14 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
     const formRef = useRef(null)
     const [saving, setSaving] = useState(false)
     const [enhancing, setEnhancing] = useState(false)
-    const [error, setError] = useState("")
-    const [aiError, setAiError] = useState("")
+    const [error, setError] = useMessage()
+    const [aiError, setAiError] = useMessage()
     const [newImage, setNewImage] = useState(null)
     const [preview, setPreview] = useState("")
     const [removeImage, setRemoveImage] = useState(false)
     const [typed, setTyped] = useState(null) // text from before AI changed it, for Undo
 
     const shownImage = preview || (note?.image && !removeImage ? note.image : "")
-
-    useEffect(() => {
-        if (!error && !aiError) return
-        const timer = setTimeout(() => { setError(""); setAiError("") }, 3000)
-        return () => clearTimeout(timer)
-    }, [error, aiError])
 
     const pickImage = file => {
         setError("")

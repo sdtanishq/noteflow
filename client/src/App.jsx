@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Route, Routes } from "react-router-dom"
 import AuthPage from "./auth/AuthPage"
+import DeleteAccount from "./auth/DeleteAccount"
 import { ChangeEmail, ResetPassword } from "./auth/LinkPages"
 import Message from "./components/Message"
 import Modal from "./components/Modal"
@@ -13,7 +14,7 @@ import useNotes from "./notes/useNotes"
 import Header from "./components/Header"
 
 const App = () => {
-    const { notes, user, loading, message, notice, addNote, updateNote, deleteNote, shareNote, togglePin, downloadPdf, logout, saveProfile } = useNotes()
+    const { notes, user, loading, message, notice, addNote, updateNote, deleteNote, shareNote, togglePin, downloadPdf, logout, requestDelete, saveProfile } = useNotes()
     const [tab, setTab] = useState("All Notes")
     const [search, setSearch] = useState("")
     const [createOpen, setCreateOpen] = useState(false)
@@ -39,7 +40,7 @@ const App = () => {
 
     const mainApp = (
         <main className="min-h-screen pb-20 sm:pb-0 select-none">
-            <Header tab={tab} setTab={setTab} user={user} onLogout={logout} onCreate={() => setCreateOpen(true)} onProfile={() => setProfileOpen(true)} />
+            <Header tab={tab} setTab={setTab} user={user} onLogout={logout} onDelete={requestDelete} onCreate={() => setCreateOpen(true)} onProfile={() => setProfileOpen(true)} />
 
             <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 mx-auto w-[min(420px,calc(100%-32px))] rounded-[10px] bg-card sm:bottom-6">
                 <Message error={message} notice={notice} />
@@ -64,6 +65,7 @@ const App = () => {
             <Route path="/shared/:token" element={<SharedNote />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/change-email/:token" element={<ChangeEmail />} />
+            <Route path="/delete-account/:token" element={<DeleteAccount />} />
             <Route path="*" element={mainApp} />
         </Routes>
     )

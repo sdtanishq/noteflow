@@ -2,23 +2,28 @@ import { useState } from "react"
 import { useLocation } from "react-router-dom"
 import api, { errorText } from "../api"
 import compressAvatar from "../compressAvatar"
+import useMessage from "../components/useMessage"
 import { ForgotForm, LoginForm, SignUpForm } from "./AuthForms"
 import OtpForm from "./OtpForm"
 import PhotoStep from "./PhotoStep"
 
 const AuthPage = () => {
-    const notice = useLocation().state?.notice
+    const location = useLocation()
+    const [notice] = useMessage(location.state?.notice)
+    const [error, setError] = useMessage()
+
     const [mode, setMode] = useState("login")
     const [entryMode, setEntryMode] = useState("login")
     const [values, setValues] = useState({ name: "", email: "", password: "" })
     const [photo, setPhoto] = useState(null)
     const [preview, setPreview] = useState("")
-    const [error, setError] = useState("")
     const [loading, setLoading] = useState(false)
     const [sent, setSent] = useState(false)
 
     const { email, password } = values
     const setField = (field, value) => setValues(old => ({ ...old, [field]: value }))
+
+    // Moving between screens
 
     const goTo = nextMode => {
         setError("")
@@ -35,6 +40,8 @@ const AuthPage = () => {
         setSent(false)
         goTo("forgot")
     }
+
+    // Log in, sign up and forgot password
 
     const send = async (task, onFail) => {
         if (loading) return
@@ -83,6 +90,8 @@ const AuthPage = () => {
         })
     }
 
+    // Profile photo
+
     const pickPhoto = async file => {
         if (!file) return
         setError("")
@@ -118,8 +127,11 @@ const AuthPage = () => {
         await api.put("/api/auth/avatar", data).catch(() => { })
     }
 
+    // Verification code
+
     const verifyOtp = async otp => {
         setError("")
+
         try {
             await api.post("/api/auth/verify-otp", { email, otp })
             if (photo && entryMode === "signup") await uploadPhoto()
@@ -131,24 +143,26 @@ const AuthPage = () => {
 
     const resendOtp = async () => {
         setError("")
+
         try {
             await api.post("/api/auth/resend-otp", { email })
             return true
         } catch (err) {
-            setError(err.response?.status === 429 ? "Please wait before requesting a new code" : errorText(err))
+            const tooSoon = err.response?.status === 429
+            setError(tooSoon ? "Please wait before requesting a new code" : errorText(err))
             return false
         }
     }
 
-    const formProps = { values, setField, error }
-
     const renderScreen = () => {
-        if (mode === "signup") return <SignUpForm {...formProps} onSubmit={checkSignUp} onSwitch={switchForm} />
-        if (mode === "forgot") return <ForgotForm {...formProps} onSubmit={sendResetLink} onBack={() => goTo("login")} sent={sent} loading={loading} />
+        const form = { values, setField, error }
+
+        if (mode === "signup") return <SignUpForm {...form} onSubmit={checkSignUp} onSwitch={switchForm} />
+        if (mode === "forgot") return <ForgotForm {...form} onSubmit={sendResetLink} onBack={() => goTo("login")} sent={sent} loading={loading} />
         if (mode === "photo") return <PhotoStep preview={preview} onPick={pickPhoto} onRemove={removePhoto} onContinue={submitPhoto} onSkip={skipPhoto} onBack={() => goTo("signup")} loading={loading} error={error} />
         if (mode === "otp") return <OtpForm email={email} entryMode={entryMode} onBack={() => goTo(entryMode)} onVerify={verifyOtp} onResend={resendOtp} error={error} />
 
-        return <LoginForm {...formProps} onSubmit={logIn} onSwitch={switchForm} onForgot={openForgot} notice={notice} />
+        return <LoginForm {...form} onSubmit={logIn} onSwitch={switchForm} onForgot={openForgot} notice={notice} />
     }
 
     // Typing in any box hides the error message

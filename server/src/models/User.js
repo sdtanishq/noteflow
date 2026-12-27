@@ -14,6 +14,8 @@ const userSchema = new mongoose.Schema({
     resetTokenExpires: Date,
     emailToken: String,
     emailTokenExpires: Date,
+    deleteToken: String,
+    deleteTokenExpires: Date,
 
     avatarUrl: { type: String, default: '' },
     avatarFileId: { type: String, default: '' }

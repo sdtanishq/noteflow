@@ -1,4 +1,4 @@
-const { otpHtml, resetHtml, changeEmailHtml } = require('./emailTemplates');
+const { otpHtml, resetHtml, changeEmailHtml, deleteHtml } = require('./emailTemplates');
 
 const devLog = message => {
     if (process.env.NODE_ENV !== 'production') console.log(message);
@@ -60,4 +60,15 @@ const sendChangeEmailLink = (to, link) => {
     });
 };
 
-module.exports = { sendOtpEmail, sendResetEmail, sendChangeEmailLink };
+const sendDeleteLink = (to, link) => {
+    devLog(`Delete account link (dev only): ${link}`);
+
+    return send({
+        to,
+        subject: 'Confirm deleting your noteflow account',
+        html: deleteHtml(link),
+        text: `Delete your noteflow account: ${link} (works once, for 15 minutes)`
+    });
+};
+
+module.exports = { sendOtpEmail, sendResetEmail, sendChangeEmailLink, sendDeleteLink };
