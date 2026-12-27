@@ -6,6 +6,24 @@ const api = axios.create({
     withCredentials: true
 })
 
+const setBusy = busy => document.documentElement.toggleAttribute("data-busy", busy)
+
+api.interceptors.request.use(config => {
+    setBusy(true)
+    return config
+})
+
+api.interceptors.response.use(
+    response => {
+        setBusy(false)
+        return response
+    },
+    error => {
+        setBusy(false)
+        return Promise.reject(error)
+    }
+)
+
 export const errorText = (error, fallback = "Something went wrong") =>
     error.response?.data?.message || fallback
 

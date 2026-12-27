@@ -26,9 +26,9 @@ const CardButton = ({ icon, ...props }) => (
 )
 
 const NoteCard = ({ note, onDelete, onEdit, onShare }) => (
-    <article className="relative isolate flex h-71.25 cursor-pointer flex-col overflow-hidden rounded-xl border border-line bg-card/90 p-3.25 shadow-[0_3px_13px_rgba(83,106,141,0.055)] transition duration-200 hover:-translate-y-0.5 hover:border-soft-line hover:shadow-[0_9px_24px_rgba(126,7,7,0.10)] has-[h3>a:focus-visible]:outline-2 has-[h3>a:focus-visible]:outline-offset-2 has-[h3>a:focus-visible]:outline-brand">
-        <div className="mb-2.25 flex min-h-7 items-start justify-between gap-1.75">
-            <div className="inline-flex self-start items-center gap-1.5 rounded-full border border-soft-line bg-soft px-2.25 py-1.5 text-[10px] font-semibold whitespace-nowrap text-brand">
+    <article className="relative isolate flex h-71.25 cursor-pointer flex-col overflow-hidden rounded-xl border border-line bg-card/90 p-3.25 shadow-[0_3px_13px_rgba(83,106,141,0.055)] transition duration-200 hover:-translate-y-0.5 hover:border-soft-line hover:shadow-[0_9px_24px_rgba(126,7,7,0.10)] has-[h3>a:focus-visible]:outline-2 has-[h3>a:focus-visible]:outline-offset-2 has-[h3>a:focus-visible]:outline-brand max-sm:h-auto max-sm:rounded-2xl max-sm:p-4">
+        <div className="mb-2.25 flex min-h-7 items-start justify-between gap-1.75 max-sm:mb-3 max-sm:items-center">
+            <div className="inline-flex self-start items-center gap-1.5 rounded-full border border-soft-line bg-soft px-2.25 py-1.5 text-[10px] font-semibold whitespace-nowrap text-brand max-sm:self-center max-sm:text-xs">
                 <Icon name={note.type === "Image" ? "image" : "text"} size={13} />
                 {note.type} Note
             </div>
@@ -40,15 +40,15 @@ const NoteCard = ({ note, onDelete, onEdit, onShare }) => (
             </div>
         </div>
 
-        {note.image && <img src={thumbnail(note.image)} alt="" loading="lazy" decoding="async" className="mb-2 -mt-px h-29.5 w-full rounded-lg object-cover" draggable="false" />}
+        {note.image && <img src={thumbnail(note.image)} alt="" loading="lazy" decoding="async" className="mb-2 -mt-px h-29.5 w-full rounded-lg object-cover max-sm:mb-3 max-sm:h-44 max-sm:rounded-xl" draggable="false" />}
 
-        <h3 className="my-px mb-1.5 truncate text-[15px] font-semibold leading-[1.2] text-ink">
+        <h3 className="my-px mb-1.5 truncate text-[15px] font-semibold leading-[1.2] text-ink max-sm:text-lg">
             {/* The stretched link makes the whole card clickable */}
             <Link to={`/${note._id}`} className="after:absolute after:inset-0">{note.title}</Link>
         </h3>
-        <p className={`mb-2.5 overflow-hidden text-xs leading-[1.45] text-muted ${note.image ? "line-clamp-2" : "line-clamp-9"}`}>{note.description}</p>
+        <p className={`mb-2.5 overflow-hidden text-xs leading-[1.45] text-muted max-sm:mb-3 max-sm:text-sm ${note.image ? "line-clamp-2" : "line-clamp-9 max-sm:line-clamp-4"}`}>{note.description}</p>
 
-        <div className="mt-auto flex items-center gap-2 border-t border-line pt-2.5 text-[10px] text-faint">
+        <div className="mt-auto flex items-center gap-2 border-t border-line pt-2.5 text-[10px] text-faint max-sm:text-xs">
             {note.date}
             <span className="size-1.5 rounded-full bg-brand/40" />
             {note.time}

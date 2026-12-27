@@ -111,7 +111,6 @@ input:-webkit-autofill {
   button:active { scale: 0.96; }
 
   p.p-10 { animation: fade 0.6s ease-in-out infinite alternate; }
-  form button:disabled svg { animation: spin 0.8s linear infinite; }
   svg[viewBox="130 20 500 250"] { animation: float 4s ease-in-out infinite; }
 }
 
@@ -122,3 +121,31 @@ input:-webkit-autofill {
 @keyframes from-bottom { from { opacity: 0; translate: 0 24px; } }
 @keyframes spin { to { rotate: 360deg; } }
 @keyframes float { 50% { translate: 0 -10px; } }
+
+/* Feedback while the server is working (data-busy is set in api.js) */
+button:active {
+  opacity: 0.7;
+}
+
+[data-busy] body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 100;
+  background: var(--brand);
+  animation: fade 0.6s ease-in-out infinite alternate;
+}
+
+[data-busy] main > section > form button[type="submit"]::after {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-left: 8px;
+  vertical-align: -2px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}

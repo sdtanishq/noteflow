@@ -87,9 +87,9 @@ const Header = ({ tab, setTab, user, onLogout, onCreate, onProfile }) => {
             </div>
 
             {isHome && (
-                <nav className="fixed inset-x-0 bottom-0 z-50 flex h-14 justify-center gap-3 border-t border-line bg-page/83 shadow-[0_-4px_20px_rgba(82,101,137,0.12)] backdrop-blur-2xl sm:static sm:ml-auto sm:h-full sm:justify-start sm:border-t-0 sm:bg-transparent sm:shadow-none sm:backdrop-blur-none md:ml-0">
+                <nav className="fixed inset-x-0 bottom-0 z-50 flex h-14 justify-center gap-3 max-sm:gap-0 border-t border-line bg-page/83 shadow-[0_-4px_20px_rgba(82,101,137,0.12)] backdrop-blur-2xl sm:static sm:ml-auto sm:h-full sm:justify-start sm:border-t-0 sm:bg-transparent sm:shadow-none sm:backdrop-blur-none md:ml-0">
                     {tabs.map(item => (
-                        <button key={item} type="button" onClick={() => setTab(item)} className={`relative h-full border-0 bg-transparent px-2 text-xs sm:px-3.5 sm:text-[15px] cursor-pointer ${tab === item ? activeTab : "text-muted"}`}>
+                        <button key={item} type="button" onClick={() => setTab(item)} className={`relative h-full border-0 bg-transparent px-2 text-xs sm:px-3.5 sm:text-[15px] cursor-pointer max-sm:flex-1 max-sm:text-[13px] max-sm:font-medium ${tab === item ? activeTab : "text-muted"}`}>
                             {item}
                         </button>
                     ))}
