@@ -1,10 +1,10 @@
-
+const LOGO_URL = 'https://noteflow-ts.vercel.app/noteflow.png';
 
 // The login code and change email messages share this light design
 const lightEmail = ({ title, intro, content, footer }) => `
 <div style="background:#fff0e9;padding:35px 15px;font-family:Arial,sans-serif;">
   <div style="max-width:400px;margin:auto;background:#fffaf6;border-radius:22px;padding:28px;text-align:center;">
-    <img src="${process.env.LOGO_URL}" width="48" height="48" alt="noteflow" style="object-fit:contain;">
+    <img src="${LOGO_URL}" width="48" height="48" alt="noteflow" style="object-fit:contain;">
     <h1 style="font:600 30px Fredoka,Arial;color:#382626;margin:30px 0 10px;">${title}</h1>
     <p style="font-size:14px;line-height:1.7;color:#927d7d;margin-bottom:25px;">${intro}</p>
     ${content}
@@ -44,7 +44,7 @@ const changeEmailHtml = link => lightEmail({
 const resetHtml = link => `
 <div style="background:#0f0f14;padding:40px 16px;font-family:Arial,sans-serif;">
   <div style="max-width:400px;margin:auto;background:#1b1922;border:1px solid #2c2833;border-radius:16px;padding:32px 24px;text-align:center;">
-    <img src="${process.env.LOGO_URL}" width="48" height="48" alt="noteflow" style="object-fit:contain;background:#fffaf6;border-radius:50%;padding:8px;margin-bottom:20px;">
+    <img src="${LOGO_URL}" width="48" height="48" alt="noteflow" style="object-fit:contain;background:#fffaf6;border-radius:50%;padding:8px;margin-bottom:20px;">
     <h1 style="margin:0 0 8px;font-size:22px;color:#ffffff;">Reset your password</h1>
     <p style="margin:0 0 24px;font-size:14px;color:#a4a1b0;">Click the button to choose a new password.</p>
     <a href="${link}" style="display:inline-block;background:#7e0707;color:#ffffff;padding:12px 28px;border-radius:10px;font-size:15px;font-weight:700;text-decoration:none;">Reset password</a>
