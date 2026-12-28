@@ -1,54 +1,62 @@
-# noteflow client
+# noteflow
 
-The web app for noteflow, built with React, Vite and Tailwind CSS.
+An AI-powered notes app. Write a note, attach an image, and let AI tidy up the wording.
 
-## Setup
+## Features
+
+- Create, edit, pin, search and delete notes, with optional images
+- Tabs for image, text, pinned and shared notes, with quick counts
+- Improve spelling and clarity with Gemini, with one-click undo
+- Share a read-only link, or download a note as a PDF
+- Sign in with a password and an emailed code
+- Reset your password, change your email and set a profile photo
+- Delete your account and all its data, confirmed by an emailed link
+- Light and dark themes, on desktop and mobile
+- About and Contact pages
+
+## Tech stack
+
+| Part | Tools |
+| --- | --- |
+| Client | React, Vite, Tailwind CSS, React Router, Axios |
+| Server | Node.js, Express, MongoDB (Mongoose), Zod, JWT |
+| Services | Gemini (AI), ImageKit (images), Brevo (email) |
+| Hosting | Vercel (client), Render (server) |
+
+## Quick start
+
+You need Node.js (current LTS), a MongoDB database, and API keys for Gemini, ImageKit and Brevo.
+
+First add `server/.env` as described in the [server guide](server/README.md), then start the API:
 
 ```bash
+cd server
+npm install
+node index.js
+```
+
+In a second terminal, start the web app:
+
+```bash
+cd client
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The [server](../server/README.md) must be running on `http://localhost:3000`. The client needs no `.env` file.
+Open `http://localhost:5173`.
 
-## Scripts
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Build for production |
-| `npm run lint` | Check the code |
-
-## Pages
-
-| Route | Page |
-| --- | --- |
-| `/login` | Log in, sign up and forgot password |
-| `/` | All notes, with search and filters |
-| `/:id` | A single note |
-| `/shared/:token` | Public shared note |
-| `/reset-password/:token` | Choose a new password |
-| `/change-email/:token` | Choose a new email |
-
-## Structure
+## Project structure
 
 ```text
-client/
-├── public/               static files
-├── src/
-│   ├── auth/             login, sign up and email links
-│   ├── components/       header, dialogs and shared UI
-│   ├── notes/            note screens and data
-│   ├── api.js            connection to the server
-│   ├── App.jsx           routes and screen state
-│   ├── compressAvatar.js resizes profile photos
-│   ├── index.css         theme colors
-│   └── main.jsx          app entry point
-├── index.html
-├── vercel.json           forwards /api to the server
-└── vite.config.js
+noteflow/
+├── client/     React web app
+└── server/     Express API
 ```
 
-## Deployment
+See the [client guide](client/README.md) and [server guide](server/README.md) for details.
 
-Deploy this folder to Vercel. Change the `/api` destination in `vercel.json` to your own server address.
+## Author
+
+**Tanishq Shrivastava**
+
+[GitHub](https://github.com/sdtanishq) · [LinkedIn](https://www.linkedin.com/in/sdtanishq/)

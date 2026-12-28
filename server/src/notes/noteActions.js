@@ -98,7 +98,7 @@ const downloadNotePdf = async (req, res) => {
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${slug || 'note'}.pdf"`);
-    writeNotePdf(res, note, image);
+    writeNotePdf(res, note, image, req.query.theme);
 };
 
 module.exports = { pinNote, unpinNote, shareNote, stopShareNote, getSharedNote, enhanceNoteContent, downloadNotePdf };

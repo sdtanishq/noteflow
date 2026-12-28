@@ -3,18 +3,14 @@ const path = require('path');
 const PDFDocument = require('pdfkit');
 const sharp = require('sharp');
 
-const COLORS = {
-    page: '#fbf1f1',
-    brand: '#7e0707',
-    fill: '#f7e4e4',
-    border: '#e9c6c6',
-    title: '#14183a',
-    body: '#2b2f4a'
+// Same colors as the app's index.css
+const THEMES = {
+    light: { page: '#ffffff', ink: '#111633', brand: '#7e0707', soft: '#fbf1f1', line: '#e6eef5' },
+    dark: { page: '#15131a', ink: '#f2edf0', brand: '#f28b8b', soft: '#2b1a1e', line: '#2f2b38' }
 };
 
 const MARGIN = 50;
 const CONTENT_WIDTH = 495;
-const FRAME_PADDING = 0.5 * 28.3465; // half a centimetre in PDF points
 const TAG_HEIGHT = 22;
 
 const FONT_DIR = path.join(__dirname, '..', 'assets', 'fonts');
@@ -42,56 +38,49 @@ const getImageForPdf = async url => {
     return { buffer, width, height };
 };
 
-const drawBackground = doc => {
+const drawBackground = (doc, color) => {
     const { x, y } = doc;
+    // Without this, text continuing onto a new page takes the background color
+    const textColor = doc._fillColor;
 
     doc.save();
-    doc.rect(0, 0, doc.page.width, doc.page.height).fill(COLORS.page);
+    doc.rect(0, 0, doc.page.width, doc.page.height).fill(color);
     doc.restore();
 
+    doc._fillColor = textColor;
     doc.x = x;
     doc.y = y;
 };
 
-const drawTag = (doc, label) => {
+const drawTag = (doc, label, colors) => {
     doc.save();
-    doc.font(BOLD).fontSize(9.5).lineWidth(1);
+    doc.font(BOLD).fontSize(9.5);
 
     const width = doc.widthOfString(label) + 26;
     const textY = MARGIN + (TAG_HEIGHT - doc.currentLineHeight()) / 2;
 
-    doc.roundedRect(MARGIN, MARGIN, width, TAG_HEIGHT, TAG_HEIGHT / 2).fillAndStroke(COLORS.fill, COLORS.border);
-    doc.fillColor(COLORS.brand).text(label, MARGIN, textY, { width, align: 'center', lineBreak: false });
+    doc.roundedRect(MARGIN, MARGIN, width, TAG_HEIGHT, TAG_HEIGHT / 2).fill(colors.soft);
+    doc.fillColor(colors.brand).text(label, MARGIN, textY, { width, align: 'center', lineBreak: false });
     doc.restore();
 };
 
-// Returns the frame height so the description can start below it
+// Returns the drawn height so the description can start below it
 const drawImage = (doc, image, y) => {
-    const maxWidth = CONTENT_WIDTH - FRAME_PADDING * 2;
-    const scale = Math.min(maxWidth / image.width, 300 / image.height, 1);
+    const scale = Math.min(CONTENT_WIDTH / image.width, 320 / image.height);
     const width = image.width * scale;
     const height = image.height * scale;
-
-    const frameWidth = width + FRAME_PADDING * 2;
-    const frameHeight = height + FRAME_PADDING * 2;
-    const frameX = MARGIN + (CONTENT_WIDTH - frameWidth) / 2;
+    const x = MARGIN + (CONTENT_WIDTH - width) / 2;
 
     doc.save();
-    doc.lineWidth(1).roundedRect(frameX, y, frameWidth, frameHeight, 16).fillAndStroke(COLORS.fill, COLORS.border);
+    doc.roundedRect(x, y, width, height, 14).clip();
+    doc.image(image.buffer, x, y, { width, height });
     doc.restore();
 
-    const imageX = frameX + FRAME_PADDING;
-    const imageY = y + FRAME_PADDING;
-
-    doc.save();
-    doc.roundedRect(imageX, imageY, width, height, 8).clip();
-    doc.image(image.buffer, imageX, imageY, { width, height });
-    doc.restore();
-
-    return frameHeight;
+    return height;
 };
 
-const writeNotePdf = (res, note, image) => {
+const writeNotePdf = (res, note, image, theme) => {
+    const colors = THEMES[theme] || THEMES.light;
     const doc = new PDFDocument({ size: 'A4', margin: MARGIN });
     doc.pipe(res);
 
@@ -100,19 +89,22 @@ const writeNotePdf = (res, note, image) => {
         doc.registerFont(BOLD, BOLD_PATH);
     }
 
-    doc.on('pageAdded', () => drawBackground(doc));
-    drawBackground(doc);
-    drawTag(doc, image ? 'Image Note' : 'Text Note');
+    doc.on('pageAdded', () => drawBackground(doc, colors.page));
+    drawBackground(doc, colors.page);
+    drawTag(doc, image ? 'Image Note' : 'Text Note', colors);
 
-    doc.font(BOLD).fontSize(28).fillColor(COLORS.title)
-        .text(note.title, MARGIN, MARGIN + TAG_HEIGHT + 16, { width: CONTENT_WIDTH });
+    doc.font(BOLD).fontSize(26).fillColor(colors.ink)
+        .text(note.title, MARGIN, MARGIN + TAG_HEIGHT + 18, { width: CONTENT_WIDTH });
 
-    let y = doc.y + 14;
-    if (image) y += drawImage(doc, image, y) + 22;
+    const lineY = doc.y + 14;
+    doc.moveTo(MARGIN, lineY).lineTo(MARGIN + CONTENT_WIDTH, lineY).lineWidth(1).stroke(colors.line);
+
+    let y = lineY + 20;
+    if (image) y += drawImage(doc, image, y) + 20;
 
     if (note.description) {
-        doc.font(REGULAR).fontSize(12).fillColor(COLORS.body)
-            .text(note.description, MARGIN, y, { width: CONTENT_WIDTH, lineGap: 5, align: 'justify' });
+        doc.font(REGULAR).fontSize(12).fillColor(colors.ink)
+            .text(note.description, MARGIN, y, { width: CONTENT_WIDTH, lineGap: 6 });
     }
 
     doc.end();

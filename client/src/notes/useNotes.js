@@ -132,7 +132,8 @@ const useNotes = () => {
     }, "Could not update pin")
 
     const downloadPdf = note => run(async () => {
-        const res = await api.get(`/api/notes/${note._id}/pdf`, { responseType: "blob" })
+        const theme = document.documentElement.classList.contains("dark") ? "dark" : "light"
+        const res = await api.get(`/api/notes/${note._id}/pdf`, { params: { theme }, responseType: "blob" })
         saveFile(res.data, note.title)
     }, "Could not download PDF")
 
