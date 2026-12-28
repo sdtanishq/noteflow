@@ -6,8 +6,8 @@ import Icon from "./Icon"
 import Message from "./Message"
 import Modal from "./Modal"
 
-const button = "flex h-11 items-center justify-center gap-2 rounded-[10px] text-sm transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-const softButton = `${button} border border-soft-line bg-soft font-medium text-brand hover:bg-soft-hover`
+const button = "flex h-12 items-center justify-center gap-2 rounded-full border text-sm font-semibold transition disabled:opacity-50"
+const field = "h-12 w-full rounded-xl border border-ink/10 bg-card px-4 text-base text-ink outline-none transition hover:border-ink/20 focus:border-brand/60 focus:ring-4 focus:ring-brand/10 sm:text-sm"
 
 const ProfileForm = ({ user, onClose, onSaved }) => {
     const fileRef = useRef(null)
@@ -82,35 +82,39 @@ const ProfileForm = ({ user, onClose, onSaved }) => {
         setNotice(`Link sent to ${user.email}. Open it to change your ${kind}.`)
     })
 
-    const linkButton = (kind, text) => (
-        <button type="button" onClick={() => sendLink(kind)} disabled={Boolean(busy)} className={softButton}>
-            {busy === kind ? "Sending..." : text}
+    const linkRow = (kind, icon, text) => (
+        <button type="button" onClick={() => sendLink(kind)} disabled={Boolean(busy)} className="flex w-full items-center gap-3 p-2.5 text-left text-sm font-medium text-ink transition-colors hover:bg-soft disabled:opacity-50">
+            <span className="grid size-9 place-items-center rounded-lg bg-soft text-brand">
+                <Icon name={icon} size={17} />
+            </span>
+            <span className="flex-1">{busy === kind ? "Sending..." : text}</span>
+            <span className="rotate-180 text-faint"><Icon name="back" size={16} /></span>
         </button>
     )
 
     return (
         <form className="flex flex-col gap-4" onSubmit={save} onInput={() => setError("")}>
-            <div className="flex gap-3.75">
-                <div className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#4a0303,#7e0707)] text-white">
-                    <Icon name="edit" size={20} />
-                </div>
+            <div className="flex items-center gap-3 border-b border-line pb-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft text-brand">
+                    <Icon name="edit" size={22} />
+                </span>
                 <div>
-                    <h2 className="my-1 text-[19px] text-ink">Update Profile</h2>
-                    <p className="m-0 text-[13px] leading-[1.4] text-muted">Change your photo and name here.</p>
+                    <h2 className="text-lg font-semibold text-ink">Update Profile</h2>
+                    <p className="text-xs text-faint">Change your photo and name.</p>
                 </div>
             </div>
 
             <Message error={error} notice={notice} />
 
             <div className="relative mx-auto size-24">
-                <button type="button" onClick={openPicker} aria-label="Change photo" className="grid size-full place-items-center overflow-hidden rounded-full border-2 border-dashed border-soft-line bg-soft text-brand transition hover:border-brand/50">
+                <button type="button" onClick={openPicker} aria-label="Change photo" className="grid size-full place-items-center overflow-hidden rounded-full bg-soft text-brand ring-4 ring-soft">
                     {shownPhoto
                         ? <img src={shownPhoto} alt="Profile" className="size-full object-cover" draggable="false" />
                         : <Icon name="image" size={32} />}
                 </button>
 
                 {shownPhoto && (
-                    <button type="button" onClick={clearPhoto} aria-label="Remove photo" className="absolute -right-1 -top-1 grid size-7 place-items-center rounded-full bg-card text-brand shadow-md transition hover:bg-soft active:scale-95">
+                    <button type="button" onClick={clearPhoto} aria-label="Remove photo" className="absolute -right-1 -top-1 grid size-7 place-items-center rounded-full bg-black/60 text-white">
                         <Icon name="x" size={14} />
                     </button>
                 )}
@@ -118,34 +122,37 @@ const ProfileForm = ({ user, onClose, onSaved }) => {
 
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={pickPhoto} className="hidden" />
 
-            <button type="button" onClick={openPicker} className="mx-auto -mt-2 text-sm font-medium text-brand hover:underline">
+            <button type="button" onClick={openPicker} className="mx-auto -mt-1 text-sm font-semibold text-brand hover:underline">
                 {shownPhoto ? "Change photo" : "Choose photo"}
             </button>
 
-            <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-ink" htmlFor="profile-name">Name</label>
-                <input id="profile-name" type="text" className="h-11 w-full rounded-[10px] border border-line bg-field px-3 text-base text-ink outline-none transition placeholder:text-faint hover:border-muted/40 focus:border-brand focus:ring-4 focus:ring-brand/10 sm:text-sm" minLength={3} maxLength={20} value={name} onChange={event => setName(event.target.value)} required />
-            </div>
+            <label className="flex flex-col gap-1.5">
+                <span className="text-[13px] font-semibold text-ink">Name</span>
+                <input type="text" className={field} minLength={3} maxLength={20} value={name} onChange={event => setName(event.target.value)} required />
+            </label>
 
-            <button type="submit" disabled={Boolean(busy)} className={`${button} bg-linear-to-br from-[#4a0303] to-[#7e0707] font-semibold text-white shadow-[0_4px_12px_rgba(126,7,7,0.25)] hover:opacity-90`}>
-                <Icon name="check" /> {busy === "save" ? "Saving..." : "Save"}
-            </button>
-
-            <div className="border-t border-line pt-4">
-                <p className="mb-3 text-center text-xs text-faint">Changing your email or password needs a link sent to {user.email}.</p>
-                <div className="grid grid-cols-2 gap-3">
-                    {linkButton("email", "Change email")}
-                    {linkButton("password", "Change password")}
+            <div>
+                <div className="divide-y divide-line overflow-hidden rounded-xl border border-ink/10">
+                    {linkRow("email", "link", "Change email")}
+                    {linkRow("password", "check", "Change password")}
                 </div>
+                <p className="mt-2 text-center text-xs text-faint">We'll send a link to {user.email}.</p>
             </div>
 
-            <button type="button" onClick={onClose} className={`${button} border border-line bg-field font-medium text-muted hover:bg-ink/5`}>Close</button>
+            <div className="grid grid-cols-2 gap-3 border-t border-line pt-4">
+                <button type="button" onClick={onClose} className={`${button} border-line bg-field text-muted hover:bg-ink/5`}>
+                    <Icon name="x" size={18} /> Close
+                </button>
+                <button type="submit" disabled={Boolean(busy)} className={`${button} border-[#7e0707] bg-linear-to-br from-[#4a0303] to-[#7e0707] bg-origin-border text-white hover:opacity-90`}>
+                    <Icon name="check" size={18} /> {busy === "save" ? "Saving..." : "Save"}
+                </button>
+            </div>
         </form>
     )
 }
 
 const ProfileDialog = ({ open, user, onClose, onSaved }) => (
-    <Modal open={open} onClose={onClose} className="w-[calc(100%-16px)] max-w-100 p-5">
+    <Modal open={open} onClose={onClose} className="w-[calc(100%-16px)] max-w-96 p-4">
         {user && <ProfileForm user={user} onClose={onClose} onSaved={onSaved} />}
     </Modal>
 )

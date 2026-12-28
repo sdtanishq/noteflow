@@ -29,13 +29,13 @@ const NotesIllustration = () => (
 )
 
 const AuthLayout = ({ title, description, onSubmit, onInput, children }) => (
-    <main className="relative isolate min-h-screen overflow-y-auto bg-[radial-gradient(circle_at_45%_48%,#fff,#f5faff_54%,#eff7fd)] lg:overflow-hidden dark:bg-none dark:bg-page">
+    <main className="relative isolate min-h-screen overflow-y-auto bg-[radial-gradient(circle_at_45%_48%,#fff,#f5faff_54%,#eff7fd)] max-sm:bg-none max-sm:bg-page lg:overflow-hidden dark:bg-none dark:bg-page">
         <div className="hidden lg:absolute lg:left-[4.6%] lg:top-10 lg:block lg:text-left">
             <Brand imageSize="size-11" textSize="text-2xl sm:text-[27px]" />
         </div>
 
-        <section className="relative mx-auto grid w-[92%] grid-cols-1 gap-6 py-6 sm:w-150 sm:max-w-[92%] md:w-170 lg:min-h-screen lg:w-[88%] lg:max-w-300 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-24">
-            <div className="relative">
+        <section className="relative mx-auto grid w-[92%] grid-cols-1 gap-6 py-6 max-sm:min-h-dvh max-sm:content-center sm:w-150 sm:max-w-[92%] md:w-170 lg:min-h-screen lg:w-[88%] lg:max-w-300 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-24">
+            <div className="relative max-sm:hidden">
                 <div className="hidden h-56 w-full max-w-lg lg:block">
                     <NotesIllustration />
                 </div>
@@ -46,8 +46,8 @@ const AuthLayout = ({ title, description, onSubmit, onInput, children }) => (
                 </div>
             </div>
 
-            <form onSubmit={onSubmit} onInput={onInput} className="mx-auto w-full max-w-145 rounded-2xl border border-line bg-card/90 p-5 shadow-[0_13px_38px_rgba(83,104,135,.1)] sm:p-9">
-                <div className="mb-4 flex justify-center sm:mb-6">
+            <form onSubmit={onSubmit} onInput={onInput} className="mx-auto w-full max-w-145 rounded-2xl border border-line bg-card/90 p-5 shadow-[0_13px_38px_rgba(83,104,135,.1)] max-sm:max-w-96 max-sm:border-0 max-sm:bg-transparent max-sm:p-1 max-sm:shadow-none sm:p-9">
+                <div className="mb-4 flex justify-center max-sm:mb-8 sm:mb-6">
                     <Brand imageSize="size-10.75" textSize="text-[25px] sm:text-[29px]" />
                 </div>
 

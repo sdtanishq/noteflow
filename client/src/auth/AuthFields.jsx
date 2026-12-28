@@ -15,7 +15,7 @@ export const AuthIcon = ({ name, size = 20 }) => (
 )
 
 export const AuthHeading = ({ title, subtitle, className, children }) => (
-    <div className={className}>
+    <div className={`max-sm:text-center ${className || ""}`}>
         <h2 className="mb-1.5 text-2xl font-semibold leading-tight tracking-[-0.6px] text-ink sm:text-[28px]">{title}</h2>
         <p className="text-sm leading-normal text-muted sm:text-[15px]">{subtitle}</p>
         {children}
@@ -29,7 +29,7 @@ export const FieldList = ({ children }) => (
 )
 
 export const Field = ({ icon, label, children, ...inputProps }) => (
-    <label className="flex h-12 w-full min-w-0 items-center gap-3 rounded-[11px] border border-soft-line bg-field px-4 text-muted transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-brand focus-within:text-brand focus-within:ring-4 focus-within:ring-brand/10 sm:h-13">
+    <label className="flex h-12 w-full min-w-0 items-center gap-3 rounded-[11px] border border-soft-line bg-field px-4 text-muted transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-brand focus-within:text-brand focus-within:ring-4 focus-within:ring-brand/10 sm:h-13 max-sm:border-ink/10 max-sm:bg-card">
         <span className="sr-only">{label}</span>
         <AuthIcon name={icon} />
         <input className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-ink outline-none placeholder:text-faint placeholder:opacity-100" placeholder={label} required {...inputProps} />
@@ -44,7 +44,7 @@ export const PasswordToggle = ({ shown, onToggle }) => (
 )
 
 export const SubmitButton = ({ className = "", ...props }) => (
-    <button type="submit" className={`h-12 w-full rounded-[10px] border-0 bg-linear-to-br from-[#4a0303] to-[#7e0707] font-semibold text-white shadow-[0_6px_16px_rgba(126,7,7,.25)] transition duration-200 hover:-translate-y-px hover:shadow-[0_10px_22px_rgba(126,7,7,.32)] active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none ${className}`} {...props} />
+    <button type="submit" className={`h-12 w-full rounded-[10px] border-0 bg-linear-to-br from-[#4a0303] to-[#7e0707] font-semibold text-white shadow-[0_6px_16px_rgba(126,7,7,.25)] transition duration-200 hover:-translate-y-px hover:shadow-[0_10px_22px_rgba(126,7,7,.32)] active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none max-sm:rounded-full max-sm:shadow-none ${className}`} {...props} />
 )
 
 export const Footer = ({ className, children }) => (

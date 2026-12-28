@@ -70,10 +70,21 @@ const NotesGrid = ({ notes, tab, search, ...actions }) => {
         [notes, tab, search]
     )
 
+    if (!visible.length) {
+        return (
+            <div className="flex min-h-[50dvh] w-full flex-col items-center justify-center text-center">
+                <span className="grid size-16 place-items-center rounded-2xl bg-soft text-brand">
+                    <Icon name={search ? "search" : "file"} size={28} />
+                </span>
+                <p className="mt-4 text-base font-semibold text-ink">No notes found</p>
+                <p className="mt-1 text-sm text-faint">{search ? "Try a different word." : "Notes you add will show up here."}</p>
+            </div>
+        )
+    }
+
     return (
         <div className="-mt-1 grid h-full grid-cols-1 content-start items-start gap-3 overflow-y-auto pt-1 sm:grid-cols-[repeat(auto-fill,minmax(220px,260px))]">
             {visible.map(note => <NoteCard key={`${note._id}-${note.updatedAt}`} note={note} {...actions} />)}
-            {!visible.length && <div className="p-25 text-center text-faint">No notes found</div>}
         </div>
     )
 }
