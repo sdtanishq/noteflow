@@ -24,7 +24,6 @@ IMAGEKIT_PRIVATE_KEY=
 
 BREVO_API_KEY=
 EMAIL_FROM=
-noteflow_LOGO_URL=
 ```
 
 `PORT` is optional. Set `NODE_ENV=production` when deployed, which secures the login cookie and stops codes and links being logged.
@@ -50,6 +49,9 @@ All routes start with `/api`. `GET /api/status` checks that the server is runnin
 | POST | `/reset-password` | Set a new password |
 | POST | `/email-link` 🔒 | Email a change-email link |
 | POST | `/change-email` | Set a new email |
+| POST | `/delete-link` 🔒 | Email an account deletion link |
+| GET | `/delete-account/:token` | Check a deletion link |
+| POST | `/delete-account` | Delete the account and its data |
 
 ### Notes (`/api/notes`)
 
@@ -62,7 +64,7 @@ All routes start with `/api`. `GET /api/status` checks that the server is runnin
 | POST | `/enhance` 🔒 | Improve text with AI |
 | POST, DELETE | `/:id/share` 🔒 | Start or stop sharing |
 | POST, DELETE | `/:id/pin` 🔒 | Pin or unpin |
-| GET | `/:id/pdf` 🔒 | Download as PDF |
+| GET | `/:id/pdf` 🔒 | Download as PDF, dark with `?theme=dark` |
 
 `GET /api/share/:shareToken` returns a shared note without login. 🔒 means login is required.
 

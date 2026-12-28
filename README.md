@@ -5,11 +5,14 @@ An AI-powered notes app. Write a note, attach an image, and let AI tidy up the w
 ## Features
 
 - Create, edit, pin, search and delete notes, with optional images
+- Tabs for image, text, pinned and shared notes, with quick counts
 - Improve spelling and clarity with Gemini, with one-click undo
-- Share a read-only link, or download a note as a PDF
+- Share a read-only link, or download a note as a PDF in light or dark mode
 - Sign in with a password and an emailed code
 - Reset your password, change your email and set a profile photo
+- Delete your account and all its data, confirmed by an emailed link
 - Light and dark themes, on desktop and mobile
+- About and Contact pages
 
 ## Tech stack
 
