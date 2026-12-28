@@ -9,54 +9,57 @@ const byPin = (a, b) => {
     return 0
 }
 
+const isInTab = (note, tab) => {
+    if (tab === "All Notes") return true
+    if (tab === "Pinned") return note.isPinned
+    if (tab === "Shared") return Boolean(note.shareToken)
+
+    return tab === `${note.type} Notes`
+}
+
 const matches = (note, tab, search) => {
-    const inTab = tab === "All Notes" || tab === `${note.type} Notes`
     const text = `${note.title} ${note.description}`.toLowerCase()
 
-    return inTab && text.includes(search.toLowerCase())
+    return isInTab(note, tab) && text.includes(search.toLowerCase())
 }
 
 // ImageKit resizes the image when this is added to its address
 const thumbnail = url => url.includes("ik.imagekit.io") ? `${url}?tr=w-800` : url
 
-const CardButton = ({ icon, ...props }) => (
-    <button type="button" className="relative z-10 grid h-6.75 w-6.75 place-items-center rounded-[7px] border border-line bg-field p-0 text-muted transition duration-200 hover:-translate-y-0.5 hover:border-soft-line hover:bg-soft hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" {...props}>
+const CardButton = ({ icon, active, ...props }) => (
+    <button type="button" className={`relative z-10 grid size-8 place-items-center rounded-full transition-colors hover:bg-soft hover:text-brand focus-visible:outline-2 focus-visible:outline-brand ${active ? "text-brand" : "text-muted"}`} {...props}>
         <Icon name={icon} size={15} />
     </button>
 )
 
 const NoteCard = ({ note, onDelete, onEdit, onShare }) => (
-    <article className="relative isolate flex h-71.25 cursor-pointer flex-col overflow-hidden rounded-xl border border-line bg-card/90 p-3.25 shadow-[0_3px_13px_rgba(83,106,141,0.055)] transition duration-200 hover:-translate-y-0.5 hover:border-soft-line hover:shadow-[0_9px_24px_rgba(126,7,7,0.10)] has-[h3>a:focus-visible]:outline-2 has-[h3>a:focus-visible]:outline-offset-2 has-[h3>a:focus-visible]:outline-brand max-sm:h-auto max-sm:rounded-2xl max-sm:p-4">
-        <div className="mb-2.25 flex min-h-7 items-start justify-between gap-1.75 max-sm:mb-3 max-sm:items-center">
-            <div className="inline-flex self-start items-center gap-1.5 rounded-full border border-soft-line bg-soft px-2.25 py-1.5 text-[10px] font-semibold whitespace-nowrap text-brand max-sm:self-center max-sm:text-xs">
-                <Icon name={note.type === "Image" ? "image" : "text"} size={13} />
-                {note.type} Note
+    <article className="relative isolate flex h-64 max-sm:h-auto cursor-pointer flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card shadow-md transition duration-200 hover:border-soft-line hover:shadow-lg has-[h3>a:focus-visible]:outline-2 has-[h3>a:focus-visible]:outline-brand">
+        {note.image && <img src={thumbnail(note.image)} alt="" loading="lazy" decoding="async" className="h-28 w-full shrink-0 object-cover max-sm:h-40" draggable="false" />}
+
+        <div className="min-h-0 flex-1 overflow-hidden p-3">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand">
+                <span className="flex items-center gap-1.5">
+                    <Icon name={note.type === "Image" ? "image" : "text"} size={13} />
+                    {note.type} Note
+                </span>
+                {note.isPinned && <span title="Pinned"><Icon name="pin" size={14} /></span>}
             </div>
 
-            <div className="flex gap-1">
-                <CardButton icon="edit" onClick={() => onEdit(note)} title="Edit note" aria-label={`Edit ${note.title}`} />
-                <CardButton icon="share" onClick={() => onShare(note)} title="Share note" aria-label={`Share ${note.title}`} />
-                <CardButton icon="trash" onClick={() => onDelete(note._id)} title="Delete note" aria-label={`Delete ${note.title}`} />
-            </div>
+            <h3 className="mt-2 truncate text-base font-semibold text-ink">
+                {/* The stretched link makes the whole card clickable */}
+                <Link to={`/${note._id}`} className="after:absolute after:inset-0">{note.title}</Link>
+            </h3>
+            {note.description && <p className={`mt-1 text-sm leading-relaxed text-muted max-sm:line-clamp-3 ${note.image ? "line-clamp-1" : "line-clamp-5"}`}>{note.description}</p>}
         </div>
 
-        {note.image && <img src={thumbnail(note.image)} alt="" loading="lazy" decoding="async" className="mb-2 -mt-px h-29.5 w-full rounded-lg object-cover max-sm:mb-3 max-sm:h-44 max-sm:rounded-xl" draggable="false" />}
+        <div className="flex items-center justify-between gap-2 border-t border-line py-1.5 pl-4 pr-2">
+            <span className="truncate text-[11px] text-faint">{note.date} · {note.time}</span>
 
-        <h3 className="my-px mb-1.5 truncate text-[15px] font-semibold leading-[1.2] text-ink max-sm:text-lg">
-            {/* The stretched link makes the whole card clickable */}
-            <Link to={`/${note._id}`} className="after:absolute after:inset-0">{note.title}</Link>
-        </h3>
-        <p className={`mb-2.5 overflow-hidden text-xs leading-[1.45] text-muted max-sm:mb-3 max-sm:text-sm ${note.image ? "line-clamp-2" : "line-clamp-9 max-sm:line-clamp-4"}`}>{note.description}</p>
-
-        <div className="mt-auto flex items-center gap-2 border-t border-line pt-2.5 text-[10px] text-faint max-sm:text-xs">
-            {note.date}
-            <span className="size-1.5 rounded-full bg-brand/40" />
-            {note.time}
-            {note.isPinned && (
-                <span className="ml-auto text-brand" title="Pinned">
-                    <Icon name="pin" size={14} />
-                </span>
-            )}
+            <div className="flex shrink-0">
+                <CardButton icon="edit" onClick={() => onEdit(note)} title="Edit note" aria-label={`Edit ${note.title}`} />
+                <CardButton icon="share" active={Boolean(note.shareToken)} onClick={() => onShare(note)} title={note.shareToken ? "Shared" : "Share note"} aria-label={`Share ${note.title}`} />
+                <CardButton icon="trash" onClick={() => onDelete(note._id)} title="Delete note" aria-label={`Delete ${note.title}`} />
+            </div>
         </div>
     </article>
 )
@@ -68,7 +71,7 @@ const NotesGrid = ({ notes, tab, search, ...actions }) => {
     )
 
     return (
-        <div className="overflow-y-auto h-full grid grid-flow-row-dense grid-cols-1 content-start items-stretch gap-2.75 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 pt-1 -mt-1">
+        <div className="-mt-1 grid h-full grid-cols-1 content-start items-start gap-3 overflow-y-auto pt-1 sm:grid-cols-[repeat(auto-fill,minmax(220px,260px))]">
             {visible.map(note => <NoteCard key={`${note._id}-${note.updatedAt}`} note={note} {...actions} />)}
             {!visible.length && <div className="p-25 text-center text-faint">No notes found</div>}
         </div>

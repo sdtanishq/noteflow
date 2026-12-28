@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import api, { errorText } from "../api"
 import Icon from "../components/Icon"
 import Message from "../components/Message"
@@ -6,15 +6,10 @@ import useMessage from "../components/useMessage"
 import ImageField from "./ImageField"
 
 const label = "text-[13px] font-semibold text-ink"
-const field = "w-full rounded-[10px] border border-line bg-field px-3 text-base text-ink outline-none transition placeholder:text-faint hover:border-muted/40 focus:border-brand focus:ring-4 focus:ring-brand/10 sm:text-sm"
-const button = "flex items-center justify-center gap-2 rounded-[10px] text-sm transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-const aiButton = `${button} min-h-11 w-full border py-2 text-center font-semibold`
-const plainColors = "border-line bg-field text-muted hover:bg-ink/5"
-const softColors = "border-soft-line bg-soft text-brand hover:bg-soft-hover"
-const errorColors = "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400"
+const field = "w-full rounded-xl border border-ink/10 bg-card px-4 text-base text-ink outline-none transition placeholder:text-faint hover:border-ink/20 focus:border-brand/60 focus:ring-4 focus:ring-brand/10 sm:text-sm"
+const row = "flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-ink/10 bg-card px-3 text-sm font-semibold transition-colors hover:border-soft-line hover:bg-soft disabled:opacity-50"
 
 const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
-    const id = useId()
     const formRef = useRef(null)
     const [saving, setSaving] = useState(false)
     const [enhancing, setEnhancing] = useState(false)
@@ -115,23 +110,17 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
         }
     }
 
-    const enhanceButton = (text, extra = "") => (
-        <button type="button" onClick={enhance} disabled={enhancing} className={`${aiButton} ${aiError ? errorColors : softColors} ${extra}`}>
-            {aiError || <><Icon name="spark" /> {enhancing ? "Enhancing..." : text}</>}
-        </button>
-    )
+    const enhanceLabel = enhancing ? "Enhancing..." : typed ? "Enhance again" : "Enhance with AI"
 
     return (
-        <form ref={formRef} className="relative flex flex-col gap-4 sm:gap-5" onSubmit={submit} onReset={resetForm} onInput={clearMessagesAndUndo}>
-            <div className="flex gap-3.75">
-                <div className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#4a0303,#7e0707)] text-white">
-                    <Icon name={note ? "edit" : "plus"} size={note ? 20 : 24} />
-                </div>
+        <form ref={formRef} className="relative flex flex-col gap-4" onSubmit={submit} onReset={resetForm} onInput={clearMessagesAndUndo}>
+            <div className="flex items-center gap-3 border-b border-line pb-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft text-brand">
+                    <Icon name={note ? "edit" : "plus"} size={22} />
+                </span>
                 <div>
-                    <h2 className="my-1 text-[19px] text-ink">{note ? "Edit Note" : "Create Note"}</h2>
-                    <p className="m-0 text-[13px] leading-[1.4] text-muted">
-                        {note ? <>Change anything you like,<br />then save your note.</> : <>Let your ideas flow.<br />We'll help them take shape.</>}
-                    </p>
+                    <h2 className="text-lg font-semibold text-ink">{note ? "Edit Note" : "Create Note"}</h2>
+                    <p className="text-xs text-faint">{note ? "Change anything, then save." : "Let your ideas flow."}</p>
                 </div>
             </div>
 
@@ -141,33 +130,35 @@ const NoteForm = ({ note, onCreated, onUpdated, onCancel }) => {
                 </div>
             )}
 
-            <div className="flex flex-col gap-1.5">
-                <label className={label} htmlFor={`${id}-title`}>Title</label>
-                <input type="text" name="title" id={`${id}-title`} defaultValue={note?.title} maxLength={100} placeholder="e.g. a title even ai can't beat" className={`${field} h-11`} required />
-            </div>
+            <label className="flex flex-col gap-1.5">
+                <span className={label}>Title</span>
+                <input name="title" defaultValue={note?.title} maxLength={100} placeholder="e.g. a title even ai can't beat" className={`${field} h-12`} required />
+            </label>
 
-            <div className="flex flex-col gap-1.5">
-                <label className={label} htmlFor={`${id}-description`}>Description</label>
-                <textarea name="description" id={`${id}-description`} defaultValue={note?.description} maxLength={3000} placeholder="e.g. don't press that sparkle... unless you want magic." className={`${field} block h-24 resize-none pb-8 pt-2.5 sm:h-28`} />
+            <label className="flex flex-col gap-1.5">
+                <span className={label}>Description</span>
+                <textarea name="description" defaultValue={note?.description} maxLength={3000} placeholder="e.g. don't press that sparkle... unless you want magic." className={`${field} h-28 resize-none py-3`} />
+            </label>
 
-                {typed ? (
-                    <div className="mt-1 grid grid-cols-2 gap-3">
-                        <button type="button" onClick={undoEnhance} disabled={enhancing} className={`${aiButton} ${plainColors}`}>
-                            <Icon name="back" size={18} /> Undo
-                        </button>
-                        {enhanceButton("Enhance again")}
-                    </div>
-                ) : enhanceButton("Enhance with AI", "mt-1")}
+            <div className="flex gap-2">
+                <button type="button" onClick={enhance} disabled={enhancing} className={row}>
+                    <span className="text-brand"><Icon name="spark" size={18} /></span>
+                    <span className={aiError ? "text-xs text-red-600 dark:text-red-400" : "text-ink"}>{aiError || enhanceLabel}</span>
+                </button>
+
+                {typed && (
+                    <button type="button" onClick={undoEnhance} disabled={enhancing} className="h-11 rounded-xl border border-ink/10 bg-card px-4 text-sm font-semibold text-muted transition-colors hover:border-soft-line hover:bg-soft disabled:opacity-50">Undo</button>
+                )}
             </div>
 
             <ImageField title={note ? "Image" : "Add Image"} image={shownImage} onPick={pickImage} onRemove={removeShownImage} onError={setError} />
 
-            <div className="grid grid-cols-2 gap-3 border-t border-line pt-4 sm:pt-5">
-                <button type="reset" onClick={onCancel} className={`${button} h-11 border font-medium ${plainColors}`}>
-                    <Icon name="x" /> Cancel
+            <div className="grid grid-cols-2 gap-3 border-t border-line pt-4">
+                <button type="reset" onClick={onCancel} className="flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-field text-sm font-semibold text-muted hover:bg-ink/5">
+                    <Icon name="x" size={18} /> Cancel
                 </button>
-                <button type="submit" disabled={saving} className={`${button} h-11 bg-linear-to-br from-[#4a0303] to-[#7e0707] font-semibold text-white shadow-[0_4px_12px_rgba(126,7,7,0.25)] hover:opacity-90 hover:shadow-[0_6px_16px_rgba(126,7,7,0.35)]`}>
-                    <Icon name="check" /> {saving ? "Saving..." : note ? "Save Changes" : "Save Note"}
+                <button type="submit" disabled={saving} className="flex h-12 items-center justify-center gap-2 rounded-full border border-[#7e0707] bg-linear-to-br from-[#4a0303] to-[#7e0707] bg-origin-border text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+                    <Icon name="check" size={18} /> {saving ? "Saving..." : note ? "Save Changes" : "Save Note"}
                 </button>
             </div>
         </form>

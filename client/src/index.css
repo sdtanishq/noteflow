@@ -1,7 +1,13 @@
 @import "tailwindcss";
 @import "@fontsource-variable/fredoka";
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/600.css";
+@import "@fontsource/dm-sans/700.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Theme */
 
 :root {
   color-scheme: light;
@@ -54,6 +60,8 @@
   --color-soft-line: var(--soft-line);
 }
 
+/* Base */
+
 body {
   background-color: var(--page);
   color: var(--ink);
@@ -71,25 +79,27 @@ input:-webkit-autofill {
   caret-color: var(--ink);
 }
 
+button:active {
+  opacity: 0.7;
+}
+
+/* Animations */
+
 @media (prefers-reduced-motion: no-preference) {
   /* Sliding items must not create a sideways scrollbar */
   #root,
   main { overflow-x: clip; }
 
-  /* From the left */
   main aside,
   main > section > a,
   main > section > div:first-child { animation: from-left 0.25s ease-out backwards; }
 
-  /* From the right */
   main > section > form,
   main > section > a + div,
   #root > section > div { animation: from-right 0.25s ease-out backwards; }
 
-  /* Downwards */
   main aside + section > div:first-child > *,
-  main article,
-  [aria-expanded] + div { animation: from-top 0.25s ease-out backwards; }
+  main article { animation: from-top 0.25s ease-out backwards; }
 
   main article:nth-child(2) { animation-delay: 0.03s; }
   main article:nth-child(3) { animation-delay: 0.06s; }
@@ -97,7 +107,6 @@ input:-webkit-autofill {
   main article:nth-child(5) { animation-delay: 0.12s; }
   main article:nth-child(n + 6) { animation-delay: 0.15s; }
 
-  /* Upwards */
   dialog[open],
   main > .pointer-events-none > * { animation: from-bottom 0.25s ease-out backwards; }
 
@@ -114,18 +123,7 @@ input:-webkit-autofill {
   svg[viewBox="130 20 500 250"] { animation: float 4s ease-in-out infinite; }
 }
 
-@keyframes fade { from { opacity: 0; } }
-@keyframes from-left { from { opacity: 0; translate: -24px 0; } }
-@keyframes from-right { from { opacity: 0; translate: 24px 0; } }
-@keyframes from-top { from { opacity: 0; translate: 0 -12px; } }
-@keyframes from-bottom { from { opacity: 0; translate: 0 24px; } }
-@keyframes spin { to { rotate: 360deg; } }
-@keyframes float { 50% { translate: 0 -10px; } }
-
 /* Feedback while the server is working (data-busy is set in api.js) */
-button:active {
-  opacity: 0.7;
-}
 
 [data-busy] body::before {
   content: "";
@@ -149,3 +147,11 @@ button:active {
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes from-left { from { opacity: 0; translate: -24px 0; } }
+@keyframes from-right { from { opacity: 0; translate: 24px 0; } }
+@keyframes from-top { from { opacity: 0; translate: 0 -12px; } }
+@keyframes from-bottom { from { opacity: 0; translate: 0 24px; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes float { 50% { translate: 0 -10px; } }

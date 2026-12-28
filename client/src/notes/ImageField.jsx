@@ -36,15 +36,15 @@ const ImageField = ({ title, image, onPick, onRemove, onError }) => {
             <input type="file" id={id} accept={allowedTypes.join()} onChange={chooseFile} className="peer sr-only" />
 
             {image ? (
-                <div className="h-28 sm:h-36 relative overflow-hidden rounded-[10px] border border-line bg-field">
+                <div className="h-28 sm:h-36 relative overflow-hidden rounded-[10px] border border-ink/15 bg-card">
                     <img src={image} alt="Image preview" className="size-full object-cover" draggable="false" />
 
-                    <button type="button" onClick={onRemove} aria-label="Remove image" className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-card/90 text-brand shadow-md transition hover:bg-card active:scale-95">
-                        <Icon name="x" size={16} />
+                    <button type="button" onClick={onRemove} aria-label="Remove image" className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-black/50 text-white backdrop-blur-sm transition hover:bg-black/70 active:scale-95">
+                        <Icon name="x" size={14} />
                     </button>
                 </div>
             ) : (
-                <label htmlFor={id} onDragOver={event => event.preventDefault()} onDrop={dropFile} className="h-28 sm:h-36 peer-focus-visible:ring-4 peer-focus-visible:ring-brand/10 flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border border-dashed border-line bg-field text-center text-[13px] leading-normal text-muted transition hover:border-brand/50 hover:bg-soft max-sm:px-3">
+                <label htmlFor={id} onDragOver={event => event.preventDefault()} onDrop={dropFile} className="h-28 sm:h-36 peer-focus-visible:ring-4 peer-focus-visible:ring-brand/10 flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[10px] border border-dashed border-ink/15 bg-card text-center text-[13px] leading-normal text-muted transition hover:border-brand/50 hover:bg-soft max-sm:px-3">
                     <Icon name="image" size={30} />
                     <span className="max-sm:hidden">Drag & drop an image here<br />or click to browse</span>
                     <span className="sm:hidden">Tap to choose an image</span>
