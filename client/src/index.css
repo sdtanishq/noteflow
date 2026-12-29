@@ -7,70 +7,41 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Theme */
+/* ===== 1. Colors ===== */
 
 :root {
   color-scheme: light;
-  --page: #ffffff;
-  --card: #ffffff;
-  --field: #ffffff;
-  --ink: #111633;
-  --muted: #687796;
-  --faint: #8090aa;
-  --brand: #7e0707;
-  --soft: #fbf1f1;
-  --soft-hover: #f7e3e3;
-  --tint: #f5d5d5;
-  --line: #e6eef5;
-  --soft-line: #f3dcdc;
+  --page: #ffffff;  --card: #ffffff;  --field: #ffffff;
+  --ink: #111633;   --muted: #687796; --faint: #8090aa;
+  --brand: #7e0707; --soft: #fbf1f1;  --soft-hover: #f7e3e3;
+  --line: #e6eef5;  --soft-line: #f3dcdc; --tint: #f5d5d5;
   --selection: rgba(126, 7, 7, 0.2);
 }
 
 .dark {
   color-scheme: dark;
-  --page: #15131a;
-  --card: #1e1b24;
-  --field: #17151c;
-  --ink: #f2edf0;
-  --muted: #a8a1ad;
-  --faint: #8c8593;
-  --brand: #f28b8b;
-  --soft: #2b1a1e;
-  --soft-hover: #382127;
-  --tint: #43262b;
-  --line: #2f2b38;
-  --soft-line: #4d2c31;
+  --page: #15131a;  --card: #1e1b24;  --field: #17151c;
+  --ink: #f2edf0;   --muted: #a8a1ad; --faint: #8c8593;
+  --brand: #f28b8b; --soft: #2b1a1e;  --soft-hover: #382127;
+  --line: #2f2b38;  --soft-line: #4d2c31; --tint: #43262b;
   --selection: rgba(242, 139, 139, 0.35);
 }
 
 @theme inline {
   --font-brand: "Fredoka Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", sans-serif;
-  --color-page: var(--page);
-  --color-card: var(--card);
-  --color-field: var(--field);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-faint: var(--faint);
-  --color-brand: var(--brand);
-  --color-soft: var(--soft);
-  --color-soft-hover: var(--soft-hover);
-  --color-tint: var(--tint);
-  --color-line: var(--line);
-  --color-soft-line: var(--soft-line);
+
+  --color-page: var(--page);   --color-card: var(--card);     --color-field: var(--field);
+  --color-ink: var(--ink);     --color-muted: var(--muted);   --color-faint: var(--faint);
+  --color-brand: var(--brand); --color-soft: var(--soft);     --color-soft-hover: var(--soft-hover);
+  --color-line: var(--line);   --color-soft-line: var(--soft-line); --color-tint: var(--tint);
 }
 
-/* Base */
+/* ===== 2. Base ===== */
 
-body {
-  background-color: var(--page);
-  color: var(--ink);
-}
-
-::selection {
-  background-color: var(--selection);
-  color: var(--ink);
-}
+body { background-color: var(--page); color: var(--ink); }
+::selection { background-color: var(--selection); color: var(--ink); }
+button:active { opacity: 0.7; }
 
 /* Stops the browser's blue autofill color from showing over the dark fields */
 input:-webkit-autofill {
@@ -79,51 +50,7 @@ input:-webkit-autofill {
   caret-color: var(--ink);
 }
 
-button:active {
-  opacity: 0.7;
-}
-
-/* Animations */
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Sliding items must not create a sideways scrollbar */
-  #root,
-  main { overflow-x: clip; }
-
-  main aside,
-  main > section > a,
-  main > section > div:first-child { animation: from-left 0.25s ease-out backwards; }
-
-  main > section > form,
-  main > section > a + div,
-  #root > section > div { animation: from-right 0.25s ease-out backwards; }
-
-  main aside + section > div:first-child > *,
-  main article { animation: from-top 0.25s ease-out backwards; }
-
-  main article:nth-child(2) { animation-delay: 0.03s; }
-  main article:nth-child(3) { animation-delay: 0.06s; }
-  main article:nth-child(4) { animation-delay: 0.09s; }
-  main article:nth-child(5) { animation-delay: 0.12s; }
-  main article:nth-child(n + 6) { animation-delay: 0.15s; }
-
-  dialog[open],
-  main > .pointer-events-none > * { animation: from-bottom 0.25s ease-out backwards; }
-
-  /* The header only fades, so the mobile tab bar inside it stays put */
-  header { animation: fade 0.25s backwards; }
-
-  button svg,
-  a svg { transition: scale 0.15s; }
-  button:hover svg,
-  a:hover svg { scale: 1.15; }
-  button:active { scale: 0.96; }
-
-  p.p-10 { animation: fade 0.6s ease-in-out infinite alternate; }
-  svg[viewBox="130 20 500 250"] { animation: float 4s ease-in-out infinite; }
-}
-
-/* Feedback while the server is working (data-busy is set in api.js) */
+/* ===== 3. Loading (data-busy is set in api.js) ===== */
 
 [data-busy] body::before {
   content: "";
@@ -148,6 +75,68 @@ button:active {
   animation: spin 0.8s linear infinite;
 }
 
+/* ===== 4. Enhance with AI (the only button with aria-busy) ===== */
+
+@property --ai-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+button[aria-busy] {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(from var(--ai-angle), #7e0707, #f28b8b, #f5b041, #f28b8b, #7e0707) border-box;
+}
+
+button[aria-busy="false"]:enabled:hover { box-shadow: 0 0 18px rgba(242, 139, 139, 0.45); }
+
+button[aria-busy="true"] {
+  background: linear-gradient(110deg, #4a0303, #c0392b, #e67e22, #c0392b, #4a0303) border-box;
+  background-size: 200% 100%;
+  box-shadow: 0 0 22px rgba(230, 126, 34, 0.55);
+}
+
+/* ===== 5. Animations ===== */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Sliding items must not create a sideways scrollbar */
+  #root, main { overflow-x: clip; }
+
+  /* The header only fades, so the mobile tab bar inside it stays put */
+  header { animation: fade 0.25s backwards; }
+
+  main aside,
+  main > section > a,
+  main > section > div:first-child { animation: from-left 0.25s ease-out backwards; }
+
+  main > section > form,
+  main > section > a + div,
+  #root > section > div { animation: from-right 0.25s ease-out backwards; }
+
+  main aside + section > div:first-child > *,
+  main article { animation: from-top 0.25s ease-out backwards; }
+
+  dialog[open],
+  main > .pointer-events-none > * { animation: from-bottom 0.25s ease-out backwards; }
+
+  /* Cards appear one after another */
+  main article:nth-child(2) { animation-delay: 0.03s; }
+  main article:nth-child(3) { animation-delay: 0.06s; }
+  main article:nth-child(4) { animation-delay: 0.09s; }
+  main article:nth-child(5) { animation-delay: 0.12s; }
+  main article:nth-child(n + 6) { animation-delay: 0.15s; }
+
+  button svg, a svg { transition: scale 0.15s; }
+  button:hover svg, a:hover svg { scale: 1.15; }
+  button:active { scale: 0.96; }
+
+  p.p-10 { animation: fade 0.6s ease-in-out infinite alternate; }
+  svg[viewBox="130 20 500 250"] { animation: float 4s ease-in-out infinite; }
+
+  button[aria-busy="false"] { animation: ai-border 4s linear infinite; }
+  button[aria-busy="true"] {
+    animation: ai-flow 1.6s linear infinite, ai-glow 1.2s ease-in-out infinite alternate;
+  }
+}
+
 @keyframes fade { from { opacity: 0; } }
 @keyframes from-left { from { opacity: 0; translate: -24px 0; } }
 @keyframes from-right { from { opacity: 0; translate: 24px 0; } }
@@ -155,3 +144,6 @@ button:active {
 @keyframes from-bottom { from { opacity: 0; translate: 0 24px; } }
 @keyframes spin { to { rotate: 360deg; } }
 @keyframes float { 50% { translate: 0 -10px; } }
+@keyframes ai-border { to { --ai-angle: 360deg; } }
+@keyframes ai-flow { to { background-position: 200% 0; } }
+@keyframes ai-glow { to { box-shadow: 0 0 34px rgba(242, 139, 139, 0.8); } }
