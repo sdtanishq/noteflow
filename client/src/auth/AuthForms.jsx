@@ -1,6 +1,8 @@
 import { useState } from "react"
 import AuthLayout from "./AuthLayout"
 import { AuthHeading, AuthMessage, Field, FieldList, Footer, FooterLink, PasswordToggle, SubmitButton } from "./AuthFields"
+import PasswordHelper from "./PasswordHelper"
+import { isStrong } from "./passwordRules"
 
 const tagline = "Capture your ideas, organize your thoughts, and make them better."
 
@@ -42,6 +44,12 @@ export const LoginForm = ({ values, setField, onSubmit, onSwitch, onForgot, noti
 export const SignUpForm = ({ values, setField, onSubmit, onSwitch, error }) => {
     const [shown, setShown] = useState(false)
 
+    const useStrongPassword = password => {
+        setField("password", password)
+        // Shown so the user can see and save it
+        setShown(true)
+    }
+
     return (
         <AuthLayout title="Create your account" description={tagline} onSubmit={onSubmit}>
             <AuthHeading title="Create your account" subtitle="Fill in your details to get started." />
@@ -54,7 +62,9 @@ export const SignUpForm = ({ values, setField, onSubmit, onSwitch, error }) => {
                     <PasswordToggle shown={shown} onToggle={() => setShown(!shown)} />
                 </Field>
 
-                <SubmitButton>Create Account</SubmitButton>
+                <PasswordHelper password={values.password} onGenerate={useStrongPassword} />
+
+                <SubmitButton disabled={!isStrong(values.password)}>Create Account</SubmitButton>
             </FieldList>
 
             <Footer className="mt-5 sm:mt-6">

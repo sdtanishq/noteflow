@@ -4,6 +4,8 @@ import api, { errorText } from "../api"
 import useMessage from "../components/useMessage"
 import AuthLayout from "./AuthLayout"
 import { AuthHeading, AuthMessage, Field, FieldList, PasswordToggle, SubmitButton } from "./AuthFields"
+import PasswordHelper from "./PasswordHelper"
+import { isStrong } from "./passwordRules"
 
 const useLinkForm = () => {
     const navigate = useNavigate()
@@ -35,6 +37,13 @@ export const ResetPassword = () => {
     const [shown, setShown] = useState(false)
     const type = shown ? "text" : "password"
 
+    const fillBoth = strong => {
+        setPassword(strong)
+        setConfirm(strong)
+        setShown(true)
+        setError("")
+    }
+
     const submit = event => {
         event.preventDefault()
         if (loading) return
@@ -45,7 +54,7 @@ export const ResetPassword = () => {
 
     return (
         <AuthLayout title="Choose a new password" description="Pick something you'll remember. You'll log in with it right after." onSubmit={submit} onInput={() => setError("")}>
-            <AuthHeading title="New password" subtitle="Use 8 to 64 characters, with uppercase, lowercase, a number and a special character." />
+            <AuthHeading title="New password" subtitle="Choose a strong password." />
             <AuthMessage error={error} />
 
             <FieldList>
@@ -54,7 +63,9 @@ export const ResetPassword = () => {
                 </Field>
                 <Field icon="lock" label="Confirm password" type={type} autoComplete="new-password" minLength={8} value={confirm} onChange={event => setConfirm(event.target.value)} />
 
-                <SubmitButton disabled={loading}>{loading ? "Saving..." : "Save new password"}</SubmitButton>
+                <PasswordHelper password={password} onGenerate={fillBoth} />
+
+                <SubmitButton disabled={loading || !isStrong(password)}>{loading ? "Saving..." : "Save new password"}</SubmitButton>
             </FieldList>
         </AuthLayout>
     )
