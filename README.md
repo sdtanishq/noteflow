@@ -1,5 +1,7 @@
 # noteflow
 
+[![noteflow dashboard](./noteflow.png)](https://noteflow-ts.vercel.app/)
+
 An AI-powered notes app. Write a note, attach an image, and let AI tidy up the wording.
 
 ## Features
